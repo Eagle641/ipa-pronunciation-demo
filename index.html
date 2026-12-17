@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>IPA pronunciation test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:40px 18px;background:#eef3f0;color:#132b24;font:16px/1.55 system-ui,sans-serif}main{max-width:650px;margin:auto;background:#fff;border:1px solid #c7dbd1;border-radius:20px;padding:clamp(20px,6vw,42px)}h1{font-size:clamp(27px,6vw,41px);line-height:1.12;margin:0 0 14px}h2{font-size:20px;margin:20px 0 4px}p{margin:0 0 16px}.intro{color:#425c52}.panel{background:#f0f6f3;border-radius:12px;padding:14px;margin:0 0 22px;font-size:14px}label{display:block;font-weight:650;margin:14px 0 4px}small{display:block;color:#425c52;margin-bottom:8px}input[type=file]{width:100%;font:inherit}textarea{display:block;width:100%;font:inherit;padding:9px;border:1px solid #798e84;border-radius:7px;resize:vertical}button{margin:16px 0 12px;padding:10px 14px;background:#113c30;color:#fff;font:inherit;font-weight:650;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.6}#record{margin:0 0 7px;background:#e5f0ea;color:#113c30;border:1px solid #629385}#ipa{font-size:20px;overflow-wrap:anywhere}.diff{padding-left:23px}footer{color:#425c52;margin-top:30px;font-size:13px}a{color:#18513f}
+</style></head><body><main><h1>IPA pronunciation test</h1><p class="intro">See what the speech model hears and compare it with a target pronunciation.</p><p class="panel"><strong>Your audio stays in this browser.</strong> The first run downloads about 70.5 MB of model data, plus the speech runtime. Wi-Fi is best.</p>
+<form id="form"><label>Record up to 10 seconds</label><button id="record" type="button">Record audio</button><small id="clip">Or choose a short recording from your phone.</small><label for="audio">Choose a recording instead</label><input type="file" id="audio" accept="audio/*,.m4a,.ogg,.webm,.wav">
+<label for="target">Target IPA (optional)</label><small>Put a space between tokens, for example: θ ɪ ŋ k</small><textarea id="target" rows="2" placeholder="θ ɪ ŋ k"></textarea><button id="run" disabled>Analyze audio</button></form>
+<p id="state" role="status"></p><section id="result" hidden><h2>Model heard</h2><p id="ipa"></p><div id="comparison"></div><small id="timing"></small></section>
+<footer>Differences are model estimates, not confirmed pronunciation mistakes. Model: <a href="https://github.com/lingjzhu/zipa">ZIPA by Jian Zhu et al.</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; <a href="https://huggingface.co/cruizesync/zipa-small-crctc-500k-w8">int8 conversion by Cruize Music</a>. Browser runtime: <a href="https://github.com/microsoft/onnxruntime/tree/v1.31.1">ONNX Runtime Web 1.31.1</a> (MIT).</footer></main>
+<script type="module">const workerCode="import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs';\n// 16 kHz, 25 ms Povey windows, 10 ms frames, reflected ends, 80 natural-log mel bins.\nconst N=512, W=400, H=160, K=80, EPS=2**-23;\nconst win=Float64Array.from({length:W},(_,i)=>(0.5-0.5*Math.cos(2*Math.PI*i/(W-1)))**0.85);\nconst rev=Uint16Array.from({length:N},(_,i)=>{let j=0; for(let k=0;k<9;k++){j=(j<<1)|(i&1);i>>=1;}return j;});\nconst cos=Float64Array.from({length:N/2},(_,i)=>Math.cos(-2*Math.PI*i/N));\nconst sin=Float64Array.from({length:N/2},(_,i)=>Math.sin(-2*Math.PI*i/N));\nconst mel=x=>1127*Math.log1p(x/700);\nconst freq=Float64Array.from({length:N/2},(_,i)=>mel(16000*i/N));\nconst left=mel(20), dx=(mel(7600)-left)/(K+1);\nconst filters=Array.from({length:K},(_,m)=>Array.from(freq,(f,i)=>[i,Math.max(0,1-Math.abs(f-(left+(m+1)*dx))/dx)]).filter(v=>v[1]>0));\nfunction fbank(wave) {\n  if(wave.length<400) throw new Error('Audio too short.');\n  const frames=Math.floor((wave.length+H/2)/H), values=new Float32Array(K*frames);\n  const frame=new Float64Array(W), re=new Float64Array(N), im=new Float64Array(N), power=new Float64Array(N/2);\n  for(let fr=0;fr<frames;fr++){\n    let sum=0;\n    for(let i=0;i<W;i++) { let s=fr*H-(W-H)/2+i;\n      if(s<0)s=-s-1; if(s>=wave.length)s=2*wave.length-1-s; frame[i]=wave[s]; sum+=frame[i]; }\n    const avg=sum/W; re.fill(0); im.fill(0);\n    for(let i=0;i<W;i++)re[rev[i]]=((frame[i]-avg)-0.97*(frame[Math.max(0,i-1)]-avg))*win[i];\n    for(let span=2;span<=N;span*=2){ const half=span/2, step=N/span;\n      for(let start=0;start<N;start+=span) for(let j=0;j<half;j++){\n        const a=start+j,b=a+half,k=step*j;\n        const r=re[b]*cos[k]-im[b]*sin[k], t=re[b]*sin[k]+im[b]*cos[k];\n        re[b]=re[a]-r; im[b]=im[a]-t; re[a]+=r; im[a]+=t;\n      }\n    }\n    for(let i=0;i<N/2;i++)power[i]=re[i]**2+im[i]**2;\n    for(let i=0;i<K;i++){let e=0;for(const [bin,w] of filters[i])e+=power[bin]*w;values[K*fr+i]=Math.log(Math.max(e,EPS));}\n  }\n  return {frames,values};\n}\n\n\nconst MODEL_URL = 'https://huggingface.co/cruizesync/zipa-small-crctc-500k-w8/resolve/8a09d7b71e526e86f9f6beff05194fe2e85ff936/model.w8.onnx';\nort.env.wasm.wasmPaths = \"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/\";\nort.env.wasm.numThreads = 1;\nlet sessionPromise;\nlet tokensPromise;\nasync function createSession() {return ort.InferenceSession.create(MODEL_URL, {executionProviders:['wasm'],graphOptimizationLevel:'basic'});}\nasync function tokens() {return {\"0\": \"<blk>\", \"1\": \"<sos/eos>\", \"2\": \"<unk>\", \"3\": \"▁\", \"4\": \"a\", \"5\": \"b\", \"6\": \"c\", \"7\": \"d\", \"8\": \"e\", \"9\": \"f\", \"10\": \"g\", \"11\": \"h\", \"12\": \"i\", \"13\": \"j\", \"14\": \"k\", \"15\": \"l\", \"16\": \"m\", \"17\": \"n\", \"18\": \"o\", \"19\": \"p\", \"20\": \"q\", \"21\": \"r\", \"22\": \"s\", \"23\": \"t\", \"24\": \"u\", \"25\": \"v\", \"26\": \"w\", \"27\": \"x\", \"28\": \"y\", \"29\": \"z\", \"30\": \"æ\", \"31\": \"ç\", \"32\": \"ð\", \"33\": \"ø\", \"34\": \"ħ\", \"35\": \"ŋ\", \"36\": \"œ\", \"37\": \"ǀ\", \"38\": \"ǁ\", \"39\": \"ǂ\", \"40\": \"ǃ\", \"41\": \"ɐ\", \"42\": \"ɑ\", \"43\": \"ɒ\", \"44\": \"ɓ\", \"45\": \"ɔ\", \"46\": \"ɕ\", \"47\": \"ɖ\", \"48\": \"ɗ\", \"49\": \"ɘ\", \"50\": \"ə\", \"51\": \"ɛ\", \"52\": \"ɜ\", \"53\": \"ɞ\", \"54\": \"ɟ\", \"55\": \"ɠ\", \"56\": \"ɢ\", \"57\": \"ɣ\", \"58\": \"ɤ\", \"59\": \"ɥ\", \"60\": \"ɦ\", \"61\": \"ɧ\", \"62\": \"ɨ\", \"63\": \"ɪ\", \"64\": \"ɬ\", \"65\": \"ɭ\", \"66\": \"ɮ\", \"67\": \"ɯ\", \"68\": \"ɰ\", \"69\": \"ɱ\", \"70\": \"ɲ\", \"71\": \"ɳ\", \"72\": \"ɴ\", \"73\": \"ɵ\", \"74\": \"ɶ\", \"75\": \"ɸ\", \"76\": \"ɹ\", \"77\": \"ɺ\", \"78\": \"ɻ\", \"79\": \"ɽ\", \"80\": \"ɾ\", \"81\": \"ʀ\", \"82\": \"ʁ\", \"83\": \"ʂ\", \"84\": \"ʃ\", \"85\": \"ʄ\", \"86\": \"ʈ\", \"87\": \"ʉ\", \"88\": \"ʊ\", \"89\": \"ʋ\", \"90\": \"ʌ\", \"91\": \"ʍ\", \"92\": \"ʎ\", \"93\": \"ʏ\", \"94\": \"ʐ\", \"95\": \"ʑ\", \"96\": \"ʒ\", \"97\": \"ʔ\", \"98\": \"ʕ\", \"99\": \"ʘ\", \"100\": \"ʙ\", \"101\": \"ʛ\", \"102\": \"ʜ\", \"103\": \"ʝ\", \"104\": \"ʟ\", \"105\": \"ʡ\", \"106\": \"ʢ\", \"107\": \"ʰ\", \"108\": \"ʲ\", \"109\": \"ʷ\", \"110\": \"ʼ\", \"111\": \"ː\", \"112\": \"˞\", \"113\": \"ˠ\", \"114\": \"ˤ\", \"115\": \"̃\", \"116\": \"̚\", \"117\": \"̥\", \"118\": \"̩\", \"119\": \"̪\", \"120\": \"̴\", \"121\": \"̺\", \"122\": \"β\", \"123\": \"θ\", \"124\": \"χ\", \"125\": \"ᶑ\", \"126\": \"ⱱ\"};}\nfunction decode(output, length, vocab) {\n  const [batch, frames, classes] = output.dims;\n  if (batch !== 1) throw new Error('Unexpected model output shape.');\n  const ipa = [];\n  let previous = -1;\n  for (let t = 0; t < Math.min(Number(length), frames); t++) {\n    let id = 0;\n    for (let c = 1; c < classes; c++) if (output.data[t * classes + c] > output.data[t * classes + id]) id = c;\n    const token = vocab[id];\n    if (id !== previous && id > 3 && token) ipa.push(token.normalize('NFC'));\n    previous = id;\n  }\n  return ipa;\n}\nself.onmessage = async ({ data: { id, samples } }) => {\n  try {\n    let start = performance.now();\n    sessionPromise ??= createSession()\n      .catch(e => { sessionPromise = undefined; throw e; });\n    tokensPromise ??= tokens().catch(e => { tokensPromise = undefined; throw e; });\n    const [session, vocab] = await Promise.all([sessionPromise, tokensPromise]);\n    const modelWaitMs = performance.now() - start;\n    start = performance.now();\n    const { frames, values } = fbank(samples);\n    const featuresMs = performance.now() - start;\n    start = performance.now();\n    const { log_probs, log_probs_len } = await session.run({\n      x: new ort.Tensor('float32', values, [1, frames, 80]),\n      x_lens: new ort.Tensor('int64', BigInt64Array.of(BigInt(frames)), [1]),\n    });\n    const inferenceMs = performance.now() - start;\n    self.postMessage({ id, observed: decode(log_probs, log_probs_len.data[0], vocab),\n      tokens: Object.entries(vocab).filter(([i]) => Number(i) > 3).map(([,v]) => v.normalize('NFC')),\n      modelWaitMs, featuresMs, inferenceMs });\n  } catch (error) { self.postMessage({ id, error: String(error) }); }\n};\n";
+let workerUrl;
+async function recordAudio({ onStart, onFinish, onError }) {
+  if (!navigator.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) throw new Error('This browser cannot record here. Choose a recording instead.');
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const stopTracks = () => stream.getTracks().forEach(track => track.stop());
+  try {
+    const types=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'];
+    const mimeType = types.find(type => MediaRecorder.isTypeSupported(type));
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const parts = [];
+    const stop = () => { if (recorder.state !== 'inactive') recorder.stop(); stopTracks(); };
+    let timer;
+    recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    recorder.onerror = () => { clearTimeout(timer); stopTracks(); onError(new Error('The browser could not record audio. Try choosing a recording.')); };
+    recorder.onstop = () => {
+      clearTimeout(timer); stopTracks();
+      const blob = new Blob(parts, { type: recorder.mimeType || parts[0]?.type || '' });
+      if (!blob.size) return onError(new Error('No audio recorded. Try again or choose a recording.'));
+      onFinish(blob);
+    };
+    recorder.start();
+    timer = setTimeout(stop, 9800);
+    onStart(stop);
+  } catch(e) { stopTracks(); throw e; }
+}
+
+const RATE = 16000;
+const MAX_SECONDS = 10;
+let worker;
+let id = 0;
+let current;
+
+async function mono16k(blob) {
+  if (!(blob instanceof Blob) || blob.size > 8_000_000) throw new Error('Choose an audio file under 8 MB.');
+  const decoder = new OfflineAudioContext(1, 1, RATE);
+  const decoded = await decoder.decodeAudioData(await blob.arrayBuffer());
+  if (decoded.duration < 0.25 || decoded.duration > MAX_SECONDS + 0.06) throw new Error('Choose a recording between 0.25 and 10 seconds.');
+  const ctx = new OfflineAudioContext(1, Math.min(decoded.length, RATE * MAX_SECONDS), RATE);
+  const source = ctx.createBufferSource();
+  source.buffer = decoded;
+  source.connect(ctx.destination);
+  source.start();
+  const mono = (await ctx.startRendering()).getChannelData(0);
+  if (!mono.some(v => Math.abs(v) >= 0.0003)) throw new Error('No speech signal found.');
+  return mono;
+}
+
+function compare(expected, observed) {
+  const n = expected.length, m = observed.length;
+  const d = Array.from({ length: n + 1 }, (_,i) => Array.from({ length: m + 1 }, (_,j) => !i || !j ? i+j : 0));
+  for (let i=1;i<=n;i++) for (let j=1;j<=m;j++) d[i][j] = Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(expected[i-1]!==observed[j-1]));
+  let i=n, j=m;
+  const out=[];
+  while (i || j) {
+    if (i && j && d[i][j] === d[i-1][j-1]+(expected[i-1]!==observed[j-1])) {
+      i--; j--;
+      out.push({kind:expected[i]===observed[j]?'match':'substitution',expected:expected[i],observed:observed[j],expectedIndex:i,observedIndex:j});
+    } else if (i && d[i][j]===d[i-1][j]+1) {
+      i--; out.push({kind:'deletion',expected:expected[i],expectedIndex:i});
+    } else {
+      j--; out.push({kind:'insertion',observed:observed[j],observedIndex:j});
+    }
+  }
+  return { alignment:out.reverse(), editDistance:d[n][m] };
+}
+
+async function assessPronunciation(audioBlob, expectedIpa = []) {
+  if (current) throw new Error('Wait for the current clip to finish.');
+  if (!Array.isArray(expectedIpa) || expectedIpa.length > 120 || expectedIpa.some(x => typeof x !== 'string')) throw new Error('Supply at most 120 IPA tokens.');
+  const requestId=++id;
+  current={id:requestId};
+  let timer;
+  try {
+    const samples=await mono16k(audioBlob);
+    const output=await new Promise((resolve,reject)=>{
+      worker ??= new Worker((workerUrl ??= URL.createObjectURL(new Blob([workerCode],{type:'application/javascript'}))),{type:'module'});
+      worker.onmessage=({data})=>{ if (data.id===requestId) data.error?reject(new Error(data.error)):resolve(data); };
+      worker.onerror=()=>{ worker.terminate(); worker=undefined; reject(new Error('The browser could not start the speech model.')); };
+      timer=setTimeout(()=>{ worker.terminate(); worker=undefined; reject(new Error('The speech model timed out. Try a faster connection or device.')); },180000);
+      worker.postMessage({id:requestId,samples},[samples.buffer]);
+    });
+    if (!output.observed.length) throw new Error('No phonemes recognized. Try recording again.');
+    const expected=expectedIpa.map(x=>x.normalize('NFC'));
+    const unknown=expected.filter(x=>!output.tokens.includes(x));
+    if (unknown.length) throw new Error('Unsupported IPA token: '+Array.from(new Set(unknown)).join(' '));
+    return {model:'ZIPA-CR Small int8',observed:output.observed,expected,
+      ...(expected.length ? compare(expected,output.observed) : {}),
+      modelWaitMs:output.modelWaitMs,featuresMs:output.featuresMs,inferenceMs:output.inferenceMs};
+  } finally { clearTimeout(timer); current=undefined; }
+}
+
+const $=s=>document.querySelector(s);
+let recording;
+let clip;
+let recordingBusy=false;
+const state=s=>{ $('#state').textContent=s; };
+function ready(blob) {
+  recording=undefined; recordingBusy=false; clip=blob;
+  $('#run').disabled=!clip; $('#audio').disabled=false; $('#record').disabled=false; $('#record').textContent='Record audio';
+}
+$('#audio').addEventListener('change',()=>{
+  const file=$('#audio').files[0]; ready(file);
+  $('#clip').textContent=file?'Recording selected.':'Or choose a short recording from your phone.';
+  $('#result').hidden=true; state('');
+});
+$('#record').addEventListener('click',async ()=>{
+  if (recording) { recording(); return; }
+  if (recordingBusy) return;
+  recordingBusy=true; ready(undefined); recordingBusy=true; $('#audio').value=''; $('#audio').disabled=true;
+  $('#record').disabled=true; $('#run').disabled=true; $('#result').hidden=true; state('Waiting for microphone permission…');
+  const fail=()=>{ ready(undefined); $('#clip').textContent='No recording selected.'; state('The microphone is unavailable. Allow microphone access in your browser, or choose a recording from your phone.'); };
+  try {
+    await recordAudio({onStart:stop=>{ recording=stop; $('#record').textContent='Stop recording'; $('#record').disabled=false; state('Recording… It stops automatically at 10 seconds.'); },
+      onFinish:blob=>{ ready(blob); $('#clip').textContent='Recording ready.'; state(''); }, onError:fail});
+  } catch(e){ fail(); }
+});
+$('#form').addEventListener('submit',async event=>{
+  event.preventDefault(); if(!clip)return;
+  $('#run').disabled=true; $('#record').disabled=true; $('#audio').disabled=true; $('#result').hidden=true;
+  state('Loading the model and analyzing on this device…');
+  try {
+    const target=$('#target').value.trim();
+    const result=await assessPronunciation(clip,target?target.split(/\s+/):[]);
+    $('#ipa').textContent=result.observed.join(' ');
+    const comparison=$('#comparison'); comparison.replaceChildren();
+    if (result.alignment) {
+      const h=document.createElement('h2'); h.textContent='Candidate differences'; comparison.append(h);
+      const changes=result.alignment.filter(e=>e.kind!=='match');
+      if (!changes.length) { const p=document.createElement('p'); p.textContent='The sequences match.'; comparison.append(p); }
+      else {
+        const u=document.createElement('ul');u.className='diff';
+        for(const item of changes){const li=document.createElement('li');li.textContent=item.kind==='insertion'?`Extra [${item.observed}]`:
+          item.kind==='deletion'?`No [${item.expected}] detected`:`Expected [${item.expected}], model heard [${item.observed}]`;u.append(li);}
+        comparison.append(u);
+      }
+    }
+    $('#timing').textContent=`Model ready in ${(result.modelWaitMs/1000).toFixed(2)} s; inference ${(result.inferenceMs/1000).toFixed(2)} s.`;
+    $('#result').hidden=false; state('Analysis complete.');
+  } catch (e){ state(e.message); } finally { $('#run').disabled=false; $('#record').disabled=false; $('#audio').disabled=false; }
+});
+
+</script></body></html>
