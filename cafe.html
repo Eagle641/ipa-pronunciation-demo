@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>مِعيار — محادثة في المقهى</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:22px 14px 40px;background:#eef3f0;color:#132b24;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header{max-width:560px;margin:0 auto}
+header{margin-bottom:16px}
+.brand{font-size:15px;font-weight:700;color:#3c6b5c;letter-spacing:.02em}
+h1{font-size:clamp(23px,6vw,30px);line-height:1.25;margin:2px 0 8px}
+.sub{margin:0;color:#425c52;font-size:14.5px}
+.card{background:#fff;border:1px solid #c7dbd1;border-radius:16px;padding:15px 16px;margin:0 0 12px}
+.who{display:inline-block;font-size:12.5px;font-weight:700;color:#3c6b5c;background:#e5f0ea;border-radius:999px;padding:2px 10px;margin:0 0 8px}
+.line{font-size:19px;font-weight:600;margin:0 0 4px;text-align:left}
+.ar{margin:0;color:#425c52;font-size:14px}
+.say{font-size:19px;font-weight:600;margin:0 0 4px;text-align:left}
+.hint{margin:0 0 10px;color:#425c52;font-size:14px}
+button{font:inherit;font-weight:650;border-radius:10px;cursor:pointer;border:1px solid transparent;padding:11px 14px;margin:10px 0 0}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:#113c30;color:#fff}
+.ghost{background:#e5f0ea;color:#113c30;border-color:#629385}
+.wide{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>button{flex:1 1 140px}
+details{margin:8px 0 0;font-size:14px}
+summary{cursor:pointer;color:#3c6b5c;font-weight:650}
+.ipa{font-size:18px;margin:6px 0 0;text-align:left;overflow-wrap:anywhere;font-family:ui-monospace,"Segoe UI",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;justify-content:flex-end;margin:8px 0 0;padding:0;list-style:none}
+.chip{font-family:ui-monospace,"Segoe UI",sans-serif;font-size:17px;padding:3px 9px;border-radius:8px;background:#eaf1ee;border:1px solid #c7dbd1}
+.chip.bad{background:#fdeceb;border-color:#e6a9a3;color:#8c1d13}
+.chip.good{background:#e5f0ea;border-color:#8fb9a7;color:#113c30}
+.badge{display:inline-block;font-weight:700;border-radius:999px;padding:3px 12px;font-size:14px;margin:0 0 8px}
+.badge.ok{background:#e5f0ea;color:#113c30}
+.badge.mid{background:#fdf1dd;color:#7a4b06}
+.badge.low{background:#fdeceb;color:#8c1d13}
+h2{font-size:16px;margin:14px 0 2px}
+ul.diff{margin:4px 18px 0 0;padding:0;font-size:14.5px}
+ul.diff li{margin:0 0 3px}
+.note{font-size:12.8px;color:#5b7268;margin:10px 0 0}
+.status{font-size:14.5px;color:#3c6b5c;min-height:22px;margin:8px 0 0}
+.bar{height:7px;background:#d7e5de;border-radius:999px;overflow:hidden;margin:8px 0 0;display:none}
+.bar>i{display:block;height:100%;width:0;background:#3c8f72;transition:width .2s}
+.step{font-size:13px;color:#3c6b5c;font-weight:650;margin:0 0 10px;display:flex;justify-content:space-between}
+footer{max-width:560px;margin:22px auto 0;font-size:12.5px;color:#5b7268;line-height:1.55}
+footer a{color:#18513f}
+.done h2{font-size:20px;margin:0 0 6px}
+input[type=file]{width:100%;font:inherit;font-size:14px;margin:6px 0 0}
+[hidden]{display:none!important}
+</style></head><body>
+<header>
+  <div class="brand">مِعيار</div>
+  <h1>محادثة في المقهى</h1>
+  <p class="sub">الباريستا بيقول جملته، وإنت بترد بالجملة المكتوبة. بعد كل رد، شوف النطق اللي الموديل سمعه فعلاً، وجرّب مرة تانية لو حبيت.</p>
+</header>
+<main>
+  <p class="step"><span id="stepLabel">الجملة 1 من 4</span><span id="scoreLabel"></span></p>
+
+  <section class="card" id="baristaCard">
+    <span class="who">الباريستا</span>
+    <p class="line" id="lineEn" dir="ltr"></p>
+    <p class="ar" id="lineAr"></p>
+    <button class="ghost" id="speak" type="button">🔊 اسمع الجملة</button>
+  </section>
+
+  <section class="card" id="youCard">
+    <span class="who">إنت</span>
+    <p class="say" id="sayEn" dir="ltr"></p>
+    <p class="hint" id="sayAr"></p>
+    <details><summary>شوف النطق المستهدف (IPA)</summary><p class="ipa" id="targetIpa" dir="ltr"></p></details>
+    <div class="row">
+      <button class="primary" id="record" type="button">سجّل ردّك</button>
+      <button class="ghost" id="stop" type="button" hidden>وقّف التسجيل</button>
+    </div>
+    <div class="bar" id="bar"><i></i></div>
+    <p class="status" id="status" role="status"></p>
+    <label style="font-size:13.5px;color:#5b7268;display:block;margin-top:8px">أو اختار تسجيل جاهز
+      <input type="file" id="file" accept="audio/*,.m4a,.ogg,.webm,.wav">
+    </label>
+  </section>
+
+  <section class="card" id="feedback" hidden>
+    <span class="badge" id="badge"></span>
+    <h2>اللي سمعه الموديل</h2>
+    <p class="ipa" id="heard" dir="ltr"></p>
+    <h2>النطق المستهدف</h2>
+    <ul class="chips" id="chips"></ul>
+    <div id="diffs"></div>
+    <p class="note" id="timing"></p>
+    <p class="note">التقييم ده تقدير من الموديل، مش تأكيد إن فيه غلطة في نطقك.</p>
+    <div class="row" id="actions">
+      <button class="ghost" id="retry" type="button">جرّب مرة تانية</button>
+      <button class="primary" id="next" type="button">الجملة اللي بعدها</button>
+    </div>
+  </section>
+
+  <section class="card done" id="done" hidden>
+    <h2>خلصت المحادثة 👏</h2>
+    <p id="doneText" style="margin:0 0 8px"></p>
+    <button class="primary wide" id="restart" type="button">ابدأ من الأول</button>
+  </section>
+</main>
+
+<footer>
+  <p style="margin:0 0 8px"><strong>صوتك بيفضل على جهازك.</strong> التسجيل بيتحلّل جوّه المتصفح ومش بيتبعت لأي سيرفر. أول مرة بس بينزّل حوالي 70 ميجا (موديل + محرك التشغيل) وبيفضل مخزّن في المتصفح بعد كده. الأرقام اللي بتظهر تقديرات من الموديل مش تأكيد لغَلطة.</p>
+  <p style="margin:0">الموديل: <a href="https://github.com/lingjzhu/zipa">ZIPA by Jian Zhu et al.</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)، تحويل int8: <a href="https://huggingface.co/cruizesync/zipa-small-crctc-500k-w8">Cruize Music</a>. محرك التشغيل: <a href="https://github.com/microsoft/onnxruntime/tree/v1.31.1">ONNX Runtime Web 1.31.1</a> (MIT). <a href="./">الصفحة الأصلية للاختبار الحر</a></p>
+</footer>
+
+<script id="worker-src" type="text/js-worker">
+import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs';
+// 16 kHz, 25 ms Povey windows, 10 ms frames, reflected ends, 80 natural-log mel bins.
+const N=512, W=400, H=160, K=80, EPS=2**-23;
+const win=Float64Array.from({length:W},(_,i)=>(0.5-0.5*Math.cos(2*Math.PI*i/(W-1)))**0.85);
+const rev=Uint16Array.from({length:N},(_,i)=>{let j=0; for(let k=0;k<9;k++){j=(j<<1)|(i&1);i>>=1;}return j;});
+const cos=Float64Array.from({length:N/2},(_,i)=>Math.cos(-2*Math.PI*i/N));
+const sin=Float64Array.from({length:N/2},(_,i)=>Math.sin(-2*Math.PI*i/N));
+const mel=x=>1127*Math.log1p(x/700);
+const freq=Float64Array.from({length:N/2},(_,i)=>mel(16000*i/N));
+const left=mel(20), dx=(mel(7600)-left)/(K+1);
+const filters=Array.from({length:K},(_,m)=>Array.from(freq,(f,i)=>[i,Math.max(0,1-Math.abs(f-(left+(m+1)*dx))/dx)]).filter(v=>v[1]>0));
+function fbank(wave) {
+  if(wave.length<400) throw new Error('Audio too short.');
+  const frames=Math.floor((wave.length+H/2)/H), values=new Float32Array(K*frames);
+  const frame=new Float64Array(W), re=new Float64Array(N), im=new Float64Array(N), power=new Float64Array(N/2);
+  for(let fr=0;fr<frames;fr++){
+    let sum=0;
+    for(let i=0;i<W;i++) { let s=fr*H-(W-H)/2+i;
+      if(s<0)s=-s-1; if(s>=wave.length)s=2*wave.length-1-s; frame[i]=wave[s]; sum+=frame[i]; }
+    const avg=sum/W; re.fill(0); im.fill(0);
+    for(let i=0;i<W;i++)re[rev[i]]=((frame[i]-avg)-0.97*(frame[Math.max(0,i-1)]-avg))*win[i];
+    for(let span=2;span<=N;span*=2){ const half=span/2, step=N/span;
+      for(let start=0;start<N;start+=span) for(let j=0;j<half;j++){
+        const a=start+j,b=a+half,k=step*j;
+        const r=re[b]*cos[k]-im[b]*sin[k], t=re[b]*sin[k]+im[b]*cos[k];
+        re[b]=re[a]-r; im[b]=im[a]-t; re[a]+=r; im[a]+=t;
+      }
+    }
+    for(let i=0;i<N/2;i++)power[i]=re[i]**2+im[i]**2;
+    for(let i=0;i<K;i++){let e=0;for(const [bin,w] of filters[i])e+=power[bin]*w;values[K*fr+i]=Math.log(Math.max(e,EPS));}
+  }
+  return {frames,values};
+}
+
+const MODEL_URL = 'https://huggingface.co/cruizesync/zipa-small-crctc-500k-w8/resolve/8a09d7b71e526e86f9f6beff05194fe2e85ff936/model.w8.onnx';
+const CACHE = 'miyar-zipa-v1';
+ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+ort.env.wasm.numThreads = 1;
+
+async function modelBytes(progress) {
+  if ('caches' in self) {
+    try {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(MODEL_URL);
+      if (hit) { progress(-1, -1, true); return { bytes: await hit.arrayBuffer(), cached: true }; }
+    } catch (e) { /* cache unavailable: fall through to network */ }
+  }
+  const res = await fetch(MODEL_URL);
+  if (!res.ok) throw new Error('Model download failed (' + res.status + ').');
+  const total = Number(res.headers.get('content-length')) || 0;
+  const reader = res.body.getReader();
+  const chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    progress(got, total, false);
+  }
+  const blob = new Blob(chunks, { type: 'application/octet-stream' });
+  if ('caches' in self) {
+    try {
+      const cache = await caches.open(CACHE);
+      await cache.put(MODEL_URL, new Response(blob));
+    } catch (e) { /* quota or private mode: keep going without the cache */ }
+  }
+  return { bytes: await blob.arrayBuffer(), cached: false };
+}
+
+let sessionPromise;
+async function createSession(onProgress) {
+  const { bytes, cached } = await modelBytes(onProgress);
+  const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'basic' });
+  return { session, cached };
+}
+
+const VOCAB = {"0": "<blk>", "1": "<sos/eos>", "2": "<unk>", "3": "▁", "4": "a", "5": "b", "6": "c", "7": "d", "8": "e", "9": "f", "10": "g", "11": "h", "12": "i", "13": "j", "14": "k", "15": "l", "16": "m", "17": "n", "18": "o", "19": "p", "20": "q", "21": "r", "22": "s", "23": "t", "24": "u", "25": "v", "26": "w", "27": "x", "28": "y", "29": "z", "30": "æ", "31": "ç", "32": "ð", "33": "ø", "34": "ħ", "35": "ŋ", "36": "œ", "37": "ǀ", "38": "ǁ", "39": "ǂ", "40": "ǃ", "41": "ɐ", "42": "ɑ", "43": "ɒ", "44": "ɓ", "45": "ɔ", "46": "ɕ", "47": "ɖ", "48": "ɗ", "49": "ɘ", "50": "ə", "51": "ɛ", "52": "ɜ", "53": "ɞ", "54": "ɟ", "55": "ɠ", "56": "ɢ", "57": "ɣ", "58": "ɤ", "59": "ɥ", "60": "ɦ", "61": "ɧ", "62": "ɨ", "63": "ɪ", "64": "ɬ", "65": "ɭ", "66": "ɮ", "67": "ɯ", "68": "ɰ", "69": "ɱ", "70": "ɲ", "71": "ɳ", "72": "ɴ", "73": "ɵ", "74": "ɶ", "75": "ɸ", "76": "ɹ", "77": "ɺ", "78": "ɻ", "79": "ɽ", "80": "ɾ", "81": "ʀ", "82": "ʁ", "83": "ʂ", "84": "ʃ", "85": "ʄ", "86": "ʈ", "87": "ʉ", "88": "ʊ", "89": "ʋ", "90": "ʌ", "91": "ʍ", "92": "ʎ", "93": "ʏ", "94": "ʐ", "95": "ʑ", "96": "ʒ", "97": "ʔ", "98": "ʕ", "99": "ʘ", "100": "ʙ", "101": "ʛ", "102": "ʜ", "103": "ʝ", "104": "ʟ", "105": "ʡ", "106": "ʢ", "107": "ʰ", "108": "ʲ", "109": "ʷ", "110": "ʼ", "111": "ː", "112": "˞", "113": "ˠ", "114": "ˤ", "115": "̃", "116": "̚", "117": "̥", "118": "̩", "119": "̪", "120": "̴", "121": "̺", "122": "β", "123": "θ", "124": "χ", "125": "ᶑ", "126": "ⱱ"};
+
+function decode(output, length, vocab) {
+  const [batch, frames, classes] = output.dims;
+  if (batch !== 1) throw new Error('Unexpected model output shape.');
+  const ipa = [];
+  let previous = -1;
+  for (let t = 0; t < Math.min(Number(length), frames); t++) {
+    let id = 0;
+    for (let c = 1; c < classes; c++) if (output.data[t * classes + c] > output.data[t * classes + id]) id = c;
+    const token = vocab[id];
+    if (id !== previous && id > 3 && token) ipa.push(token.normalize('NFC'));
+    previous = id;
+  }
+  return ipa;
+}
+
+self.onmessage = async ({ data: { id, samples } }) => {
+  try {
+    let start = performance.now();
+    sessionPromise ??= createSession((got, total, cached) => self.postMessage({ id, progress: { got, total, cached } }))
+      .catch(e => { sessionPromise = undefined; throw e; });
+    const { session, cached } = await sessionPromise;
+    const modelWaitMs = performance.now() - start;
+    start = performance.now();
+    const { frames, values } = fbank(samples);
+    const featuresMs = performance.now() - start;
+    start = performance.now();
+    const { log_probs, log_probs_len } = await session.run({
+      x: new ort.Tensor('float32', values, [1, frames, 80]),
+      x_lens: new ort.Tensor('int64', BigInt64Array.of(BigInt(frames)), [1]),
+    });
+    const inferenceMs = performance.now() - start;
+    self.postMessage({ id, observed: decode(log_probs, log_probs_len.data[0], VOCAB),
+      tokens: Object.entries(VOCAB).filter(([i]) => Number(i) > 3).map(([, v]) => v.normalize('NFC')),
+      modelWaitMs, featuresMs, inferenceMs, cached });
+  } catch (error) { self.postMessage({ id, error: String(error && error.message || error) }); }
+};
+</script>
+
+<script type="module">
+const SCRIPT = [
+  { barista: { en: 'Good morning! What can I get you?', ar: 'صباح الخير! أطلب إيه؟' },
+    you: { en: 'Coffee, please.', ar: 'قهوة، لو سمحت.', ipa: 'k ɔ f i p l i z' } },
+  { barista: { en: 'Small or large?', ar: 'صغير ولا كبير؟' },
+    you: { en: 'Small, please.', ar: 'صغير، لو سمحت.', ipa: 's m ɔ l p l i z' } },
+  { barista: { en: 'Milk and sugar?', ar: 'لبن وسكر؟' },
+    you: { en: 'No, thank you.', ar: 'لا، شكرًا.', ipa: 'n o ʊ θ æ ŋ k j u' } },
+  { barista: { en: "Here's your coffee. Enjoy!", ar: 'اتفضل قهوتك. بالهنا والشفا!' },
+    you: { en: 'Thank you very much.', ar: 'شكرًا جزيلًا.', ipa: 'θ æ ŋ k j u v ɛ ɹ i m ʌ t ʃ' } },
+];
+const RATE = 16000, MAX_SECONDS = 6;
+const $ = s => document.querySelector(s);
+let worker, workerUrl, requestId = 0, pending = null;
+let turn = 0, attempt = 0, clip = null, busy = false, scores = [], stoppedAt = 0;
+
+function mono16k(blob) {
+  return (async () => {
+    if (!(blob instanceof Blob) || blob.size > 8_000_000) throw new Error('الملف كبير أوي. اختار تسجيل أصغر من 8 ميجا.');
+    const decoder = new OfflineAudioContext(1, 1, RATE);
+    const decoded = await decoder.decodeAudioData(await blob.arrayBuffer());
+    if (decoded.duration < 0.25) throw new Error('التسجيل قصير جدًا.');
+    const ctx = new OfflineAudioContext(1, Math.min(decoded.length, RATE * (MAX_SECONDS + 1)), RATE);
+    const source = ctx.createBufferSource();
+    source.buffer = decoded;
+    source.connect(ctx.destination);
+    source.start();
+    const mono = (await ctx.startRendering()).getChannelData(0);
+    if (!mono.some(v => Math.abs(v) >= 0.0003)) throw new Error('مفيش كلام مسموع في التسجيل.');
+    return mono;
+  })();
+}
+
+function compare(expected, observed) {
+  const n = expected.length, m = observed.length;
+  const d = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => !i || !j ? i + j : 0));
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (expected[i - 1] !== observed[j - 1]));
+  let i = n, j = m;
+  const out = [];
+  while (i || j) {
+    if (i && j && d[i][j] === d[i - 1][j - 1] + (expected[i - 1] !== observed[j - 1])) {
+      i--; j--;
+      out.push({ kind: expected[i] === observed[j] ? 'match' : 'substitution', expected: expected[i], observed: observed[j], expectedIndex: i });
+    } else if (i && d[i][j] === d[i - 1][j] + 1) {
+      i--; out.push({ kind: 'deletion', expected: expected[i], expectedIndex: i });
+    } else {
+      j--; out.push({ kind: 'insertion', observed: observed[j] });
+    }
+  }
+  return { alignment: out.reverse(), editDistance: d[n][m] };
+}
+
+function recordAudio({ onStart, onFinish, onError }) {
+  return (async () => {
+    if (!navigator.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) throw new Error('المتصفح ده مش بيسجّل. اختار تسجيل جاهز من تحت.');
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stopTracks = () => stream.getTracks().forEach(t => t.stop());
+    const types = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    const mimeType = types.find(t => MediaRecorder.isTypeSupported(t));
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const parts = [];
+    const stop = () => { if (recorder.state !== 'inactive') recorder.stop(); stopTracks(); };
+    let timer;
+    recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    recorder.onerror = () => { clearTimeout(timer); stopTracks(); onError(new Error('التسجيل وقف. جرّب تاني.')); };
+    recorder.onstop = () => {
+      clearTimeout(timer); stopTracks();
+      const blob = new Blob(parts, { type: recorder.mimeType || parts[0]?.type || '' });
+      if (!blob.size) return onError(new Error('مفيش صوت اتسجل. جرّب تاني.'));
+      onFinish(blob);
+    };
+    recorder.start();
+    timer = setTimeout(stop, MAX_SECONDS * 1000);
+    onStart(stop);
+  })();
+}
+
+function analyze(blob, expectedIpa) {
+  return (async () => {
+    const rid = ++requestId;
+    const samples = await mono16k(blob);
+    const output = await new Promise((resolve, reject) => {
+      worker ??= new Worker((workerUrl ??= URL.createObjectURL(new Blob([$('#worker-src').textContent], { type: 'application/javascript' }))), { type: 'module' });
+      const timer = setTimeout(() => { worker.terminate(); worker = undefined; reject(new Error('الموديل اتأخر أوي. جرّب على شبكة أسرع.')); }, 180000);
+      pending = ({ rid, timer, resolve, reject });
+      worker.onmessage = ({ data }) => {
+        if (data.id !== pending?.rid) return;
+        if (data.progress) {
+          const { got, total, cached } = data.progress;
+          showProgress(cached ? null : got, cached ? null : total);
+          return;
+        }
+        clearTimeout(pending.timer);
+        data.error ? pending.reject(new Error(data.error)) : pending.resolve(data);
+        pending = null;
+      };
+      worker.onerror = () => { worker.terminate(); worker = undefined; reject(new Error('محرك الموديل مشتغلش.')); };
+      worker.postMessage({ id: rid, samples }, [samples.buffer]);
+    });
+    if (!output.observed.length) throw new Error('الموديل مسمعش أي صوت واضح. جرّب تاني وأقرب للميك.');
+    const expected = expectedIpa.map(x => x.normalize('NFC'));
+    const unknown = expected.filter(x => !output.tokens.includes(x));
+    if (unknown.length) throw new Error('رمز IPA مش مدعوم: ' + Array.from(new Set(unknown)).join(' '));
+    return { observed: output.observed, expected, ...compare(expected, output.observed), inferenceMs: output.inferenceMs, modelWaitMs: output.modelWaitMs, cached: output.cached };
+  })();
+}
+
+function showProgress(got, total) {
+  const bar = $('#bar');
+  if (got === null) { bar.style.display = 'none'; return; }
+  bar.style.display = 'block';
+  const pct = total ? Math.min(100, Math.round(got / total * 100)) : 0;
+  bar.firstElementChild.style.width = pct + '%';
+  $('#status').textContent = total
+    ? `بينزّل الموديل أول مرة: ${pct}% من ${(total / 1048576).toFixed(1)} ميجا. مش هيتنزّل تاني بعد كده.`
+    : 'بينزّل الموديل أول مرة…';
+}
+
+function speak(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const voice = speechSynthesis.getVoices().find(v => /^en(-|_)?(US|GB|AU)?/i.test(v.lang) && /en/i.test(v.lang));
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang || 'en-US';
+    u.rate = 0.92;
+    speechSynthesis.speak(u);
+  } catch (e) { /* text is always on screen */ }
+}
+
+function renderTurn() {
+  const t = SCRIPT[turn];
+  $('#stepLabel').textContent = `الجملة ${turn + 1} من ${SCRIPT.length}`;
+  $('#lineEn').textContent = t.barista.en;
+  $('#lineAr').textContent = t.barista.ar;
+  $('#sayEn').textContent = t.you.en;
+  $('#sayAr').textContent = t.you.ar;
+  $('#targetIpa').textContent = t.you.ipa;
+  $('#feedback').hidden = true;
+  $('#youCard').hidden = false;
+  $('#status').textContent = '';
+  $('#bar').style.display = 'none';
+  clip = null; attempt = 0;
+  $('#retry').disabled = false;
+  $('#retry').textContent = 'جرّب مرة تانية';
+  speak(t.barista.en);
+}
+
+function badgeFor(ratio) {
+  if (ratio >= 0.85) return ['ok', 'قريب جدًا من المطلوب'];
+  if (ratio >= 0.7) return ['mid', 'مقبول، فيه صوت أو اتنين مختلفين'];
+  return ['low', 'محتاج تجربة تانية'];
+}
+
+function renderResult(result, ms) {
+  const t = SCRIPT[turn];
+  const n = Math.max(result.expected.length, result.observed.length) || 1;
+  const ratio = 1 - result.editDistance / n;
+  scores[turn] = Math.max(scores[turn] ?? 0, ratio);
+  const [cls, label] = result.editDistance === 0 ? ['ok', 'مطابق تمامًا'] : badgeFor(ratio);
+  const badge = $('#badge');
+  badge.className = 'badge ' + cls;
+  badge.textContent = label;
+
+  $('#heard').textContent = result.observed.join(' ') || '—';
+
+  const bad = new Map();
+  for (const a of result.alignment) if (a.kind === 'substitution' || a.kind === 'deletion') bad.set(a.expectedIndex, a);
+  const chips = $('#chips');
+  chips.replaceChildren();
+  result.expected.forEach((tok, i) => {
+    const li = document.createElement('li');
+    li.className = 'chip ' + (bad.has(i) ? 'bad' : 'good');
+    li.textContent = tok;
+    li.title = bad.has(i) ? `الموديل سمع: ${bad.get(i).observed ?? 'مفيش'}` : 'مطابق';
+    chips.append(li);
+  });
+
+  const changes = result.alignment.filter(a => a.kind !== 'match');
+  const diffs = $('#diffs');
+  diffs.replaceChildren();
+  const h = document.createElement('h2');
+  h.textContent = changes.length ? 'الأصوات اللي اختلفت' : 'مفيش اختلاف';
+  diffs.append(h);
+  if (changes.length) {
+    const ul = document.createElement('ul');
+    ul.className = 'diff';
+    for (const c of changes) {
+      const li = document.createElement('li');
+      li.textContent = c.kind === 'substitution' ? `المتوقع [${c.expected}] والموديل سمع [${c.observed}]`
+        : c.kind === 'deletion' ? `الموديل مسمعش [${c.expected}]`
+        : `الموديل سمع صوت زيادة [${c.observed}]`;
+      ul.append(li);
+    }
+    diffs.append(ul);
+  } else {
+    const p = document.createElement('p');
+    p.style.margin = '4px 0 0';
+    p.textContent = 'الموديل سمع نفس الأصوات المتوقعة بالترتيب.';
+    diffs.append(p);
+  }
+
+  $('#timing').textContent = `من وقفة التسجيل لحد ظهور النتيجة: ${(ms / 1000).toFixed(1)} ثانية (استنتاج ${(result.inferenceMs / 1000).toFixed(2)} ثانية).`;
+  $('#feedback').hidden = false;
+  $('#retry').disabled = attempt >= 1;
+  $('#retry').textContent = attempt >= 1 ? 'استخدمت المحاولة التانية' : 'جرّب مرة تانية';
+  $('#status').textContent = '';
+  $('#bar').style.display = 'none';
+  const sc = Math.round(ratio * 100);
+  $('#scoreLabel').textContent = `آخر نتيجة: ${sc}%`;
+}
+
+async function run(blob) {
+  if (busy) return;
+  busy = true;
+  const ms = performance.now() - stoppedAt;
+  $('#record').disabled = true; $('#stop').hidden = true; $('#file').disabled = true;
+  $('#feedback').hidden = true;
+  $('#status').textContent = 'بيحلّل على جهازك…';
+  try {
+    const result = await analyze(blob, SCRIPT[turn].you.ipa.split(/\s+/));
+    renderResult(result, performance.now() - stoppedAt);
+  } catch (e) {
+    $('#status').textContent = e.message;
+  } finally {
+    busy = false; clip = null;
+    $('#record').disabled = false; $('#file').disabled = false;
+    $('#record').textContent = 'سجّل ردّك';
+  }
+}
+
+$('#speak').addEventListener('click', () => speak(SCRIPT[turn].barista.en));
+
+$('#record').addEventListener('click', async () => {
+  if (busy) return;
+  $('#feedback').hidden = true;
+  $('#status').textContent = 'بيستنى إذن الميكروفون…';
+  try {
+    await recordAudio({
+      onStart: stop => {
+        $('#record').hidden = true; $('#stop').hidden = false;
+        $('#status').textContent = `بيسجّل… هيتوقف لوحده بعد ${MAX_SECONDS} ثواني.`;
+        $('#stop').onclick = () => { stop(); };
+      },
+      onFinish: blob => {
+        stoppedAt = performance.now();
+        $('#record').hidden = false; $('#stop').hidden = true;
+        run(blob);
+      },
+      onError: err => {
+        $('#record').hidden = false; $('#stop').hidden = true;
+        $('#status').textContent = err.message;
+      },
+    });
+  } catch (e) {
+    $('#record').hidden = false; $('#stop').hidden = true;
+    $('#status').textContent = 'الميكروفون مش متاح. اسمح بالوصول من إعدادات المتصفح، أو اختار تسجيل جاهز من تحت.';
+  }
+});
+
+$('#file').addEventListener('change', () => {
+  const file = $('#file').files[0];
+  if (!file) return;
+  stoppedAt = performance.now();
+  run(file);
+});
+
+$('#retry').addEventListener('click', () => { attempt = 1; $('#feedback').hidden = true; $('#status').textContent = 'جرّب تاني. المحاولة الأخيرة للجملة دي.'; });
+
+$('#next').addEventListener('click', () => {
+  if (turn + 1 < SCRIPT.length) { turn++; renderTurn(); }
+  else {
+    $('#youCard').hidden = true; $('#feedback').hidden = true;
+    const avg = scores.reduce((a, b) => a + (b ?? 0), 0) / SCRIPT.length;
+    $('#doneText').textContent = `عدّيت على ${SCRIPT.length} جمل. متوسط القرب من النطق المستهدف ${Math.round(avg * 100)}%. تقدير من الموديل، وبيتحسن مع التكرار.`;
+    $('#done').hidden = false;
+    $('#stepLabel').textContent = 'خلصت';
+  }
+});
+
+$('#restart').addEventListener('click', () => {
+  turn = 0; attempt = 0; scores = []; $('#done').hidden = true; $('#scoreLabel').textContent = '';
+  renderTurn();
+});
+
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+renderTurn();
+window.__miyar = { get turn() { return turn; }, get attempt() { return attempt; }, SCRIPT };
+</script>
+</body></html>
