@@ -104,6 +104,10 @@ details summary{cursor:pointer;padding:6px 0}
 .mini .svg{width:13px;height:13px;fill:currentColor;stroke:none}
 #updBar{position:fixed;left:0;right:0;bottom:70px;background:#12211d;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;padding:11px 14px;font-size:14px;z-index:70}
 #updBar button{background:#fff;color:#12211d;font-weight:800;padding:7px 13px;border-radius:9px;font-size:13.5px}
+.errbox{background:#fbe9e7;border:1px solid #e7c0ba;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.errbox p{margin:0 0 6px}
+.errbox summary{cursor:pointer;color:#8f1d16;font-weight:700;font-size:13px}
+.errpre{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #e7c0ba;border-radius:8px;padding:8px;font-size:11.5px;line-height:1.45;max-height:210px;overflow:auto;margin:6px 0}
 
 @media (min-width:760px){
   body{padding-top:6px}
@@ -976,34 +980,47 @@ function setKey(k){ try { k ? localStorage.setItem(KEYSTORE, k) : localStorage.r
 function maskKey(k){ return k ? k.slice(0, 6) + '…' + k.slice(-4) : ''; }
 
 const MODEL_BAD = /(tts|image|imagen|embedding|embed|veo|live|native-audio|audio-dialog|vision-ocr|aqa|learnlm|gemma)/i;
-const MODEL_GOOD = /^gemini-(\d+(?:\.\d+)?)-(flash|pro)/i;
 function modelScore(n){
   if (MODEL_BAD.test(n)) return -1;
   if (!/^gemini-/i.test(n)) return -1;
-  let sc = 0;
   const m = n.match(/^gemini-(\d+(?:\.\d+)?)-(flash|pro)/i);
-  if (m) {
-    sc += parseFloat(m[1]) * 10;
-    sc += m[2].toLowerCase() === 'flash' ? 5 : 2;
-  } else sc += 1;
+  let sc = m ? parseFloat(m[1]) * 10 + (m[2].toLowerCase() === 'flash' ? 5 : 2) : 1;
   if (/preview|exp/i.test(n)) sc -= 3;
   if (/latest/i.test(n)) sc += 1;
   return sc;
 }
+function mkErr(o){
+  const e = new Error(o.message || ('HTTP ' + o.status));
+  e.stage = o.stage; e.status = o.status || 0; e.code = o.code || ''; e.model = o.model || '';
+  e.endpoint = o.endpoint || ''; e.raw = o.raw || '';
+  e.retryable = !!o.retryable;
+  return e;
+}
+function parseGoogleError(j, status){
+  const err = (j && j.error) || {};
+  const det = (err.details || []).find(d => d && d.reason) || {};
+  return { code: det.reason || err.status || ('HTTP_' + status), message: err.message || ('HTTP ' + status), raw: JSON.stringify(j).slice(0, 900) };
+}
 async function geminiCandidates(key){
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
-  if (!r.ok) {
-    if (r.status === 400 || r.status === 403) throw new Error('badkey');
-    throw new Error('google-' + r.status);
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models';
+  let r, j;
+  try {
+    r = await fetch(endpoint + '?key=' + encodeURIComponent(key));
+  } catch (e) {
+    throw mkErr({ stage: 'list', status: 0, code: 'NETWORK', message: 'Failed to fetch (models list)', endpoint });
   }
-  const j = await r.json().catch(() => ({}));
+  j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const pe = parseGoogleError(j, r.status);
+    throw mkErr({ stage: 'list', status: r.status, code: pe.code, message: pe.message, raw: pe.raw, endpoint });
+  }
   const all = (j.models || [])
     .filter(x => (x.supportedGenerationMethods || []).includes('generateContent'))
     .map(x => (x.name || '').replace('models/', ''));
-  const chat = all.filter(n => modelScore(n) >= 0).sort((a, b) => modelScore(b) - modelScore(a));
-  return chat;
+  return all.filter(n => modelScore(n) >= 0).sort((a, b) => modelScore(b) - modelScore(a));
 }
 async function callModel(model, key, history){
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
   const sys = 'You are a warm English conversation partner for an Egyptian Arabic speaker. '
     + 'Their level is about ' + (S.level || 'B1') + ' and their goal is ' + (S.goal || 'B2') + '. '
     + 'Speak natural, simple English. Keep every reply to 1-3 short sentences and always end with one question. '
@@ -1013,39 +1030,50 @@ async function callModel(model, key, history){
   const body = {
     systemInstruction: { parts: [{ text: sys }] },
     contents: history.map(m => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] })),
-    generationConfig: { temperature: 0.85, maxOutputTokens: 220 }
+    generationConfig: { temperature: 0.85, maxOutputTokens: 1024 }
   };
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const msg = (j.error && j.error.message) ? j.error.message : ('HTTP ' + r.status);
-    const e = new Error(msg);
-    e.status = r.status;
-    e.retryable = /not enabled|not found|not supported|multiturn|INVALID_ARGUMENT|does not support|404/i.test(msg);
-    throw e;
+  let r, j;
+  try {
+    r = await fetch(endpoint + '?key=' + encodeURIComponent(key), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+  } catch (e) {
+    throw mkErr({ stage: 'chat', status: 0, code: 'NETWORK', message: 'Failed to fetch (chat)', model, endpoint });
   }
-  const txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [])
-    .map(p => p.text || '').join('').trim();
-  if (!txt) { const e = new Error('empty'); e.retryable = true; throw e; }
+  j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const pe = parseGoogleError(j, r.status);
+    const retry = /not enabled|not found|not supported|multiturn|does not support|NOT_FOUND|INVALID_ARGUMENT|404/i.test(pe.message + ' ' + pe.code);
+    throw mkErr({ stage: 'chat', status: r.status, code: pe.code, message: pe.message, raw: pe.raw, model, endpoint, retryable: retry });
+  }
+  const cand = (j.candidates || [])[0];
+  const parts = (cand && cand.content && cand.content.parts) || [];
+  const txt = parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim();
+  if (!txt) {
+    const reason = (cand && cand.finishReason) || (j.promptFeedback && j.promptFeedback.blockReason) || 'EMPTY';
+    throw mkErr({ stage: 'chat', status: 200, code: 'EMPTY_REPLY', message: 'empty reply, finishReason=' + reason, model, endpoint, retryable: true, raw: JSON.stringify(j).slice(0, 600) });
+  }
   return txt;
 }
 function arError(e){
-  const m = String((e && e.message) || e || '');
-  if (m === 'badkey' || /API key not valid|API_KEY_INVALID|permission/i.test(m)) return 'المفتاح مش مقبول. راجع إنك نسخته كامل من AI Studio.';
-  if (/quota|RESOURCE_EXHAUSTED|429|exceeded/i.test(m)) return 'المفتاح وصل حده اليومي. جرب بعد شوية، أو حط مفتاح تاني.';
-  if (m === 'nomodel') return 'المفتاح ده مفيهوش موديل محادثة متاح. جرب مفتاح تاني، أو استخدم المحادثات بالسيناريو دلوقتي.';
-  if (/Failed to fetch|NetworkError|network/i.test(m)) return 'مفيش اتصال بجوجل. راجع النت وجرب تاني.';
-  if (/empty/i.test(m)) return 'جوجل مردتش بكلام. جرب تبعت تاني.';
-  return 'حصلت مشكلة في المحادثة. جرب تاني بعد لحظة.';
+  const code = (e && e.code) || '', msg = String((e && e.message) || e || ''), st = (e && e.status) || 0;
+  if (/API_KEY_INVALID|API key not valid/i.test(code + ' ' + msg)) return 'المفتاح مش مقبول. راجع إنك نسخته كامل من AI Studio.';
+  if (/PERMISSION_DENIED|SERVICE_DISABLED|has not been used|is disabled/i.test(code + ' ' + msg)) return 'المفتاح مش مسموح له بالخدمة دي. جرب تعمل مفتاح جديد من AI Studio.';
+  if (/RESOURCE_EXHAUSTED|quota|429|exceeded your current quota/i.test(code + ' ' + msg)) return 'المفتاح وصل حده اليومي. جرب بعد شوية أو حط مفتاح تاني.';
+  if (/FAILED_PRECONDITION|location is not supported|not available in your country/i.test(code + ' ' + msg)) return 'جوجل مش بتسمح بالمفتاح ده من بلدك. جرب من شبكة تانية أو استخدم المحادثات بالسيناريو.';
+  if (code === 'NO_KEY') return 'مفيش مفتاح محفوظ. حط مفتاحك من الإعدادات.';
+  if (code === 'NO_CHAT_MODEL') return 'المفتاح ده مفيهوش موديل محادثة متاح. جرب مفتاح تاني، أو استخدم المحادثات بالسيناريو دلوقتي.';
+  if (/NETWORK/i.test(code) || /Failed to fetch|NetworkError/i.test(msg)) return 'مفيش اتصال بجوجل. راجع النت وجرب تاني.';
+  if (code === 'EMPTY_REPLY') return 'جوجل ردّت من غير كلام. جرب تبعت تاني.';
+  if (st === 404 || /NOT_FOUND/i.test(code)) return 'موديل المحادثة مش موجود على المفتاح ده. جرب مفتاح تاني.';
+  if (st >= 500) return 'سيرفر جوجل مشغول دلوقتي. جرب بعد دقيقة.';
+  return 'حصلت مشكلة غير متوقعة' + (code ? ' (' + String(code).slice(0, 40) + ')' : '') + '. افتح «تفاصيل» تحت.';
 }
 async function geminiReply(history){
   const key = getKey();
-  if (!key) throw new Error('badkey');
-  let cands;
-  try { cands = await geminiCandidates(key); } catch (e) { throw e; }
-  if (!cands.length) throw new Error('nomodel');
+  if (!key) throw mkErr({ stage: 'key', code: 'NO_KEY', message: 'no key' });
+  const cands = await geminiCandidates(key);
+  if (!cands.length) throw mkErr({ stage: 'list', code: 'NO_CHAT_MODEL', message: 'no chat model in list' });
   let last = null;
   for (const m of cands.slice(0, 3)) {
     try {
@@ -1054,11 +1082,10 @@ async function geminiReply(history){
       return txt;
     } catch (e) {
       last = e;
-      try { localStorage.removeItem(MODELSTORE); } catch (_) {}
       if (!e.retryable) throw e;
     }
   }
-  throw last || new Error('nomodel');
+  throw last;
 }
 let OC = null;
 function openConvStart(){
@@ -1083,6 +1110,19 @@ function viewOpenConv(){
         ? `<div class="bub bot"><div style="direction:ltr;text-align:left">${esc(m.text)}</div><button class="mini" data-resay="${i}">${ic('play')} اسمع تاني</button></div>`
         : `<div class="bub me" style="direction:ltr;text-align:right">${esc(m.text)}</div>`).join('')}
     </div>
+    ${OC.lastError ? `<div class="errbox"><p>${esc(OC.lastError.ar)}</p>
+      <details><summary>تفاصيل</summary>
+        <pre class="errpre">${esc([
+          'stage: ' + OC.lastError.stage,
+          'http: ' + OC.lastError.status,
+          'code: ' + OC.lastError.code,
+          'model: ' + (OC.lastError.model || '-'),
+          'endpoint: ' + (OC.lastError.endpoint || '-'),
+          'message: ' + OC.lastError.message,
+          'raw: ' + OC.lastError.raw
+        ].join('\n'))}</pre>
+        <button class="mini" data-act="copy-details">انسخ التفاصيل</button>
+      </details></div>` : ''}
     <div class="rec ${LISTENING ? 'on' : ''}" id="micBtn" role="button" aria-label="اتكلم">${ic('mic')}</div>
     <p id="status" class="center muted" style="min-height:22px">${LISTENING ? 'بيسمعك… اتكلم' : 'دوس المايك واتكلم في أي موضوع'}</p>
     <div style="display:flex;gap:8px;margin-top:8px">
@@ -1092,6 +1132,11 @@ function viewOpenConv(){
     <button class="btn ghost" data-act="oc-end" style="font-size:14px;padding:9px;margin-top:12px">إيقاف المحادثة</button>
   </div>`;
   q('#micBtn').addEventListener('click', () => listenTurn('openconv'));
+  const cd = q('[data-act=copy-details]');
+  if (cd) cd.addEventListener('click', async () => {
+    const t = q('.errpre'); if (!t) return;
+    try { await navigator.clipboard.writeText(t.textContent); toast('اتنسخت'); } catch (e) { toast('مش قادر أنسخ — علّم على النص وانسخه بإيدك'); }
+  });
   document.querySelectorAll('[data-resay]').forEach(b => b.addEventListener('click', () => speakFallback(OC.msgs[+b.dataset.resay].text, false)));
   q('[data-act=oc-send]').addEventListener('click', () => { const v = q('#typed').value.trim(); if (v) openTurn(v); });
   q('#typed').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) openTurn(e.target.value.trim()); });
@@ -1108,6 +1153,7 @@ async function openTurn(text){
   LASTUTTER = { text: norm, t: now };
   OC.msgs.push({ role: 'user', text });
   OC.busy = true; go('openconv');
+  OC.lastError = null;
   try {
     const history = OC.msgs.slice(-12);
     const reply = await geminiReply(history);
@@ -1115,8 +1161,13 @@ async function openTurn(text){
     sayModel(reply);
   } catch (e) {
     OC.busy = false;
+    OC.lastError = {
+      ar: arError(e),
+      stage: e.stage || '', status: e.status || 0, code: e.code || '',
+      model: e.model || '', endpoint: e.endpoint || '', message: String(e.message || '').slice(0, 300), raw: (e.raw || '').slice(0, 900)
+    };
     go('openconv');
-    toast(arError(e));
+    toast(OC.lastError.ar);
   }
 }
 function viewSettings(){
