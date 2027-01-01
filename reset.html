@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مسح الكاش — مِعيار</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f6f4ee;color:#1e2a24;margin:0;padding:28px;text-align:center;line-height:1.7}
+h1{font-size:20px;margin:0 0 8px}
+p{margin:6px 0;color:#4a5b52}
+#log{margin-top:18px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#2e6b4f;white-space:pre-wrap;direction:ltr;text-align:left;background:#fff;border:1px solid #dcd8cc;border-radius:12px;padding:12px;min-height:60px}
+a.btn{display:inline-block;margin-top:18px;background:#1b6b46;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:700}
+</style></head><body>
+<h1>بنمسح الكاش والنسخة القديمة</h1>
+<p>ثانية واحدة، وبعدها هيفتح البرنامج بنسخته الجديدة.</p>
+<div id="log">starting…</div>
+<a class="btn" href="./english.html">افتح مِعيار English</a>
+<script>
+(async function(){
+  var out = [];
+  function say(t){ out.push(t); document.getElementById('log').textContent = out.join('\n'); }
+  try {
+    if ('serviceWorker' in navigator) {
+      var rs = await navigator.serviceWorker.getRegistrations();
+      for (var i = 0; i < rs.length; i++) { await rs[i].unregister(); }
+      say('service workers unregistered: ' + rs.length);
+    } else { say('no service worker support'); }
+  } catch (e) { say('sw error: ' + e.message); }
+  try {
+    var ks = await caches.keys();
+    for (var j = 0; j < ks.length; j++) {
+      if (ks[j] !== 'miyar-model-v1') { await caches.delete(ks[j]); say('cache deleted: ' + ks[j]); }
+      else { say('kept (model): ' + ks[j]); }
+    }
+  } catch (e) { say('cache error: ' + e.message); }
+  say('done — opening the app');
+  setTimeout(function(){ location.replace('./english.html?fresh=' + Date.now()); }, 900);
+})();
+</script>
+</body></html>
