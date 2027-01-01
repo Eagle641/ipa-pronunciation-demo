@@ -1,7 +1,7 @@
 /* مِعيار — service worker
    الصفحة نفسها: من الشبكة الأول (عشان أي نسخة جديدة توصل فورًا)، ولو مفيش نت من الكاش.
    الملفات الكبيرة (الصوت والأيقونات): من الكاش مع تحديث في الخلفية. */
-const CACHE = 'miyar-en-v4';
+const CACHE = 'miyar-en-v5';
 const SHELL = ['./english.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './voice.ogg'];
 
 self.addEventListener('install', e => {
