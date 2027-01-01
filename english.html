@@ -91,6 +91,9 @@ nav.tabs button .ic{display:flex;align-items:center;justify-content:center;heigh
 .hear-btn .svg{width:16px;height:16px;fill:currentColor;stroke:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;background:#12211d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:700;font-size:15px;direction:ltr}
+.chip.on{background:var(--accent2);border-color:var(--accent);color:var(--accent)}
 
 @media (min-width:760px){
   body{padding-top:6px}
@@ -201,7 +204,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const todayKey = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 
 const KEY = 'miyar.en.v2';
-function blankState(){ return { sessions: [], phon: {}, vocab: [], days: [], level: null, assess: null }; }
+function blankState(){ return { sessions: [], phon: {}, vocab: [], days: [], level: null, assess: null, goal: null, minutes: 45, onboarded: false }; }
 let S;
 try { S = Object.assign(blankState(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { S = blankState(); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
@@ -461,13 +464,15 @@ function pickSession(){
   const fallback = defaultDrills();
   ids = [...new Set([...ids, ...fallback])].slice(0, 2);
   const steps = [];
+  const perDrill = (S.minutes || 45) <= 20 ? 3 : (S.minutes || 45) <= 45 ? 4 : 5;
+  const nSent = (S.minutes || 45) <= 20 ? 2 : 3;
   ids.forEach(id => {
     const d = DATA.drills.find(x => x.id === id) || DATA.drills[0];
-    const items = d.items.slice(0, 5);
+    const items = d.items.slice(0, perDrill);
     items.forEach(it => steps.push({ type: 'drill', drill: d, item: prep({ ...it, drill: d }) }));
   });
   const si = S.sessions.length % DATA.sentences.length;
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < nSent; k++) {
     const s = DATA.sentences[(si + k) % DATA.sentences.length];
     steps.push({ type: 'sentence', item: prep({ ...s, kind: 'sentence' }) });
   }
@@ -480,7 +485,7 @@ function pickSession(){
 function header(level){
   const lv = level || S.level;
   return `<header class="top"><div class="wrap"><div class="brand">مِعيار <small>English · تدريب صوتيات</small></div>
-    <div class="badge" id="hdrLevel">${lv ? 'مستواك: ' + esc(lv) : 'لسه متقاس'}</div></div></header>`;
+    <div class="badge" id="hdrLevel">${lv ? 'مستواك: ' + esc(lv) : 'لسه متقاس'}${S.goal ? ' · هدفك ' + esc(S.goal) : ''}</div></div></header>`;
 }
 function tabs(active){
   const t = [['home','الجلسة','home'],['train','تدريب حر','target'],['prog','تقدمي','chart'],['plan','الخطة','map'],['assess','تقييم','ruler']];
@@ -503,6 +508,55 @@ window.addEventListener('beforeinstallprompt', e => {
   const c = document.getElementById('installCard'); if (c) c.classList.remove('hidden');
 });
 
+const LEVELS = ['A1','A2','B1','B1+','B2','B2+','C1','C2'];
+const levelIndex = l => Math.max(0, LEVELS.indexOf(l));
+function planMath(){
+  const from = S.level ? levelIndex(S.level) : 2;
+  const to = S.goal ? levelIndex(S.goal) : 3.5;
+  const steps = Math.max(0.5, (to - from));
+  const hMin = Math.round(steps * 100), hMax = Math.round(steps * 140);
+  const mins = S.minutes || 45;
+  const monthsMin = Math.max(1, Math.round(hMin * 60 / mins / 30));
+  const monthsMax = Math.max(1, Math.round(hMax * 60 / mins / 30));
+  const gap = to - from;
+  const verdict = gap <= 0 ? 'انت عند هدفك بالفعل — الهدف اللي بعده يبقى التحدي.' :
+    gap <= 1 ? 'طريق قريب وواقعي لو التزمت يوميًا.' :
+    gap <= 2 ? 'طريق متوسط: محتاج التزام يومي ثابت، مش جلسات متقطعة.' :
+    'المسافة كبيرة. مش مستحيل، بس ده مشروع شهور بانتظام — والأفضل تقسيمه أهداف صغيرة.';
+  return { from, to, hMin, hMax, monthsMin, monthsMax, mins, gap, verdict };
+}
+
+let OB = null;
+function viewOnboard(){
+  OB = OB || { level: S.level || null, goal: S.goal || 'B2', minutes: S.minutes || 45 };
+  const lv = l => LEVELS.slice(0,6).map(x => `<button class="chip ${OB.level===x?'on':''}" data-ob-level="${x}">${x}</button>`).join('');
+  const goals = ['A2','B1','B2','B2+','C1','C2'].map(x => `<button class="chip ${OB.goal===x?'on':''}" data-ob-goal="${x}">${x}</button>`).join('');
+  const mins = [20,30,45,60,90].map(m => `<button class="chip ${OB.minutes===m?'on':''}" data-ob-min="${m}">${m} دقيقة</button>`).join('');
+  appEl().innerHTML = `<div class="card">
+    <h2>قبل ما نبدأ</h2>
+    <p class="muted">ثلاث إجابات بس، والبرنامج يتبني عليهم. تقدر تغيّرهم في أي وقت من «الخطة».</p>
+    <p class="muted" style="margin-top:16px"><b>١. انت دلوقتي فين؟</b></p>
+    <div class="chips">${lv()}<button class="chip ${OB.level===null?'on':''}" data-ob-level="">مش عارف — قيّم لي</button></div>
+    <p class="muted" style="margin-top:16px"><b>٢. عايز توصل لإيه؟</b></p>
+    <div class="chips">${goals}</div>
+    <p class="muted" style="margin-top:16px"><b>٣. كام دقيقة في اليوم تقدر تدي؟</b></p>
+    <div class="chips">${mins}</div>
+    <button class="btn" data-act="ob-done" style="margin-top:20px">يلا نبدأ</button>
+  </div>`;
+  document.querySelectorAll('[data-ob-level],[data-ob-goal],[data-ob-min]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.obLevel !== undefined) OB.level = b.dataset.obLevel || null;
+    if (b.dataset.obGoal) OB.goal = b.dataset.obGoal;
+    if (b.dataset.obMin) OB.minutes = +b.dataset.obMin;
+    viewOnboard();
+  }));
+  q('[data-act=ob-done]').addEventListener('click', () => {
+    S.goal = OB.goal; S.minutes = OB.minutes; S.onboarded = true;
+    if (OB.level) S.level = OB.level;
+    save(); OB = null;
+    if (!S.level) { go('assess'); } else { go('home'); }
+  });
+}
+
 /* ---------- views ---------- */
 function viewHome(){
   const done = S.days.includes(todayKey());
@@ -511,7 +565,7 @@ function viewHome(){
   appEl().innerHTML = `
   <div class="card">
     <h2>${done ? 'جلسة النهاردة خلصت ✅' : 'جلسة النهاردة'}</h2>
-    <p class="muted">${done ? 'لو عايز جلسة زيادة، ابدأ واحدة تانية. الزيادة بتحسب.' : '١٥ تدريب صوتي + ٣ جُمل + كلام حر. حوالي ٢٠ دقيقة. مفيش حاجة تختارها — بس دوس ابدأ.'}</p>
+    <p class="muted">${done ? 'لو عايز جلسة زيادة، ابدأ واحدة تانية. الزيادة بتحسب.' : `أصوات + جُمل + كلام حر · حوالي ${S.minutes || 45} دقيقة · هدفك ${esc(S.goal || 'B2')}. مفيش حاجة تختارها — بس دوس ابدأ.`}</p>
     <div class="stat"><div><b>${st}</b><span>يوم متواصل</span></div><div><b>${S.sessions.length}</b><span>جلسة</span></div><div><b>${Math.round(avgAcc()*100)}%</b><span>متوسط آخر ٥</span></div></div>
     <button class="btn" data-act="start">${done ? 'جلسة زيادة' : 'ابدأ جلسة النهاردة'}</button>
     ${w.length ? `<p class="muted">أضعف أصواتك دلوقتي: ${w.map(x => `<span class="pill bad">${esc(x.k)} ${Math.round(x.pct*100)}%</span>`).join(' ')}</p>` : '<p class="muted">أول جلسة ليك. بعدها هعرف أضعف أصواتك وأبني عليها.</p>'}
@@ -584,24 +638,24 @@ function viewProg(){
 }
 
 function viewPlan(){
-  const lv = S.level;
-  const hours = lv === 'A2' ? [400,500] : lv === 'B1' ? [200,280] : lv === 'B1+' ? [120,180] : lv === 'B2' ? [60,100] : [180,250];
-  const months60 = Math.ceil(hours[0] / 30), months90 = Math.ceil(hours[0] / 45);
+  const m = planMath();
   appEl().innerHTML = `<div class="card">
-    <h2>الطريق لـ B2+</h2>
-    <p class="muted">${lv ? 'محسوبة على مستواك الحالي (' + esc(lv) + ').' : 'لسه معمول على متوسط متعلم مصري في نفس وضعك. اعمل التقييم ويبقى الرقم ليك انت.'}</p>
-    <p>المسافة الحقيقية: <b>${hours[0]}–${hours[1]} ساعة</b> تدريب موجّه.</p>
-    <div class="stat"><div><b>${months60}</b><span>شهور لو ٦٠ دقيقة/يوم</span></div><div><b>${months90}</b><span>شهور لو ٩٠ دقيقة/يوم</span></div></div>
-    <p class="muted">مفيش طريق يوصل B2+ في شهر. اللي بيوصل أسرع بيوصل بساعات كلام حقيقية مع تصحيح فوري — وده بالظبط اللي الجلسة بتعمله.</p>
+    <h2>هدفك: ${esc(S.goal || 'B2')}</h2>
+    <p class="muted">انت دلوقتي ${S.level ? esc(S.level) : 'لسه متقاس (خد التقييم عشان الأرقام تبقى ليك)'} · ${m.mins} دقيقة في اليوم.</p>
+    <p>المسافة الحقيقية: <b>${m.hMin}–${m.hMax} ساعة</b> تدريب موجّه.</p>
+    <div class="stat"><div><b>${m.monthsMin}</b><span>شهر لو ${m.mins} دقيقة/يوم</span></div><div><b>${Math.max(1, Math.round(m.hMin*60/90/30))}</b><span>شهر لو ٩٠ دقيقة/يوم</span></div></div>
+    <p class="muted">${esc(m.verdict)}</p>
+    <p class="muted">مفيش طريق يوصل الهدف في شهر. اللي بيوصل أسرع بيوصل بساعات كلام حقيقية مع تصحيح فوري — وده اللي الجلسة بتعمله.</p>
+    <button class="btn alt" data-nav="onboard">غيّر الهدف أو الدقايق</button>
   </div>
   <div class="card"><h2>اليومي (مفيش تفكير)</h2>
     <ol class="steps">
-      <li><b>جلسة مِعيار</b> ٢٠ دقيقة — أصوات + جُمل + كلام حر. هي اللي بتفتح كل يوم.</li>
-      <li><b>١٠ دقايق استماع</b> لحاجة انت بتحبها بالإنجليزي، وانت بتقرا الكلام مكتوب (سب تايتل).</li>
+      <li><b>جلسة مِعيار</b> ${m.mins} دقيقة — أصوات + جُمل + كلام حر. هي اللي بتفتح كل يوم.</li>
+      <li><b>١٠ دقايق استماع</b> لحاجة انت بتحبها بالإنجليزي، وانت بتقرا الكلام مكتوب.</li>
       <li><b>٥ دقايق كتابة</b>: ٣ جُمل عن يومك، وبعدها اقرأهم بصوت عالي وسجّلهم.</li>
-      <li><b>١٠ دقايق كلام في الشغل</b>: كل مرة تتكلم مع عميل بالإنجليزي، سجل في دماغك كلمة وقفتك. آخر اليوم اكتبها هنا.</li>
+      <li><b>١٠ دقايق كلام في الشغل</b>: كل مرة تتكلم مع عميل بالإنجليزي، سجل كلمة وقفتك، واكتبها هنا.</li>
     </ol>
-    <p class="muted">المجموع ٤٥ دقيقة. لو يومك زحمة، الجلسة لوحدها تكفي ومتحسبش يوم فايت.</p>
+    <p class="muted">لو يومك زحمة، الجلسة لوحدها تكفي ومتحسبش يوم فايت.</p>
   </div>
   <div class="card"><h2>كل ٤ أسابيع</h2>
     <ol class="steps">
@@ -916,6 +970,7 @@ function assessResult(){
     <p class="muted">تقدير مبني على اللي اتعمل دلوقتي.</p>
     <div class="stat"><div><b>${Math.round(g*100)}%</b><span>قواعد ومفردات (${esc(cefrG)})</span></div><div><b>${Math.round(pr*100)}%</b><span>نطق (${esc(cefrP)})</span></div><div><b>${rate.toFixed(1)}</b><span>صوت/ثانية</span></div></div>
     <p class="muted" style="text-align:right">الحاجة اللي ماسكاك: <b>${esc(weakestPart)}</b>.</p>
+    ${S.goal ? `<p class="muted" style="text-align:right">هدفك <b>${esc(S.goal)}</b> — المسافة من هنا لهدفك: <b>${Math.round(Math.max(0.5, levelIndex(S.goal)-levelIndex(overall))*100)}–${Math.round(Math.max(0.5, levelIndex(S.goal)-levelIndex(overall))*140)} ساعة</b>.</p>` : ''}
   </div>
   <div class="card">
     <h2>اقرا ده بصراحة</h2>
@@ -928,8 +983,9 @@ function assessResult(){
 
 /* ---------- router ---------- */
 function go(v){
+  if (!S.onboarded && v !== 'onboard') v = 'onboard';
   const lv = S.level;
-  const body = { home: viewHome, train: viewTrain, prog: viewProg, plan: viewPlan, assess: viewAssess, session: viewSession }[v] || viewHome;
+  const body = { home: viewHome, train: viewTrain, prog: viewProg, plan: viewPlan, assess: viewAssess, session: viewSession, onboard: viewOnboard }[v] || viewHome;
   document.body.innerHTML = `<div id="shell"></div>`;
   document.body.insertAdjacentHTML('afterbegin', header(lv) + `<main class="wrap" id="app"></main>` + tabs(v === 'session' ? 'home' : v));
   body();
