@@ -469,6 +469,28 @@ function viewTrain(){
   </div>`;
 }
 
+function backup(){
+  try {
+    const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'miyar-' + todayKey() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) {}
+}
+function restoreFile(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d || !Array.isArray(d.sessions) || !Array.isArray(d.days)) throw new Error('bad');
+      S = Object.assign(blankState(), d);
+      save(); go('prog');
+    } catch (e) { alert('الملف ده مش نسخة صالحة من مِعيار.'); }
+  };
+  rd.readAsText(file);
+}
+
 function viewProg(){
   const last = S.sessions.slice(-14);
   const max = Math.max(0.01, ...last.map(s => s.acc));
@@ -482,6 +504,12 @@ function viewProg(){
   <div class="card"><h2>أصوات محتاجة شغل</h2>
     ${w.length ? w.map(x => `<div class="voc"><b>/${esc(x.k)}/</b><span>${Math.round(x.pct*100)}% صح (${x.n} محاولة)</span></div>`).join('') : '<p class="muted">لسه مفيش بيانات كفاية. خلّص جلسة أو اتنين.</p>'}
     <p class="muted" style="margin-top:10px">${w.length ? esc(TIPS[w[0].k] || '') : ''}</p>
+  </div>
+  <div class="card"><h2>نسخة احتياطية</h2>
+    <p class="muted">تقدمك محفوظ على الجهاز ده لوحده. احفظ نسخة وانقلها للتلفون التاني أو الكمبيوتر.</p>
+    <button class="btn alt sm" data-act="backup">احفظ نسخة</button>
+    <button class="btn ghost sm" data-act="import">استرجع نسخة</button>
+    <input type="file" id="impFile" accept="application/json,.json" class="hidden">
   </div>
   <div class="card"><h2>كلمات من جلساتك</h2>
     ${S.vocab.length ? S.vocab.slice(-30).reverse().map(v => `<div class="voc"><b>${esc(v.w)}</b><span>${esc(v.ar)}</span></div>`).join('') : '<p class="muted">الكلمات بتتجمع من الجلسات اللي بتعملها، مش من قائمة جاهزة.</p>'}
@@ -836,6 +864,9 @@ function go(v){
   document.querySelectorAll('[data-act=quit]').forEach(b => b.addEventListener('click', () => { SES = null; go('home'); }));
   document.querySelectorAll('[data-act=next]').forEach(b => b.addEventListener('click', () => { SES.i++; go('session'); }));
   document.querySelectorAll('[data-act=assess-start]').forEach(b => b.addEventListener('click', () => startAssess()));
+  document.querySelectorAll('[data-act=backup]').forEach(b => b.addEventListener('click', backup));
+  document.querySelectorAll('[data-act=import]').forEach(b => b.addEventListener('click', () => { const f = q('#impFile'); if (f) f.click(); }));
+  document.querySelectorAll('#impFile').forEach(f => f.addEventListener('change', () => { if (f.files && f.files[0]) restoreFile(f.files[0]); }));
   document.querySelectorAll('[data-act=install]').forEach(b => b.addEventListener('click', async () => {
     if (!INSTALL) return; const p = INSTALL; INSTALL = null;
     p.prompt(); try { await p.userChoice; } catch (e) {}
