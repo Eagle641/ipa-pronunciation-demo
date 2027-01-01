@@ -1418,7 +1418,7 @@ async function openTurn(text, isRetry){
   const norm = String(text || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
   if (!norm) return;
   const now = Date.now();
-  if (norm === LASTUTTER.text && now - LASTUTTER.t < 12000) return;
+  if (!isRetry && norm === LASTUTTER.text && now - LASTUTTER.t < 12000) return;
   LASTUTTER = { text: norm, t: now };
   OC.lastUserText = text;
   if (!isRetry) OC.msgs.push({ role: 'user', text });
