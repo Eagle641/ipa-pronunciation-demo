@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ee">
+<meta name="description" content="مِعيار — تدريب نطق الإنجليزي بالصوتيات، مجاني ومفتوح المصدر">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مِعيار">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>مِعيار English — تدريب النطق الصوتي</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#12211d;--dim:#5a6b64;--line:#dcd8cc;--accent:#0d6b4f;--accent2:#e8f2ec;--bad:#b3261e;--warn:#a86300;--ok:#1b7a43}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:82px}
+h1,h2,h3{margin:0;line-height:1.25}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+header.top .wrap{display:flex;align-items:center;gap:10px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.2px}
+.brand small{font-weight:500;color:var(--dim);font-size:13px;display:block;margin-top:-2px}
+.badge{margin-inline-start:auto;background:var(--accent2);color:var(--accent);font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid #cfe3d9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.card h2{font-size:18px;margin-bottom:6px}
+.muted{color:var(--dim);font-size:14px}
+.btn{display:block;width:100%;background:var(--accent);color:#fff;font-weight:700;font-size:17px;padding:15px 16px;border-radius:13px;text-align:center;margin:10px 0}
+.btn.alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5}
+.btn.sm{padding:10px 14px;font-size:15px;border-radius:10px;width:auto;display:inline-block;margin:6px 0}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;padding:11px 4px 13px;font-size:12.5px;color:var(--dim);font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button .ic{font-size:19px;line-height:1}
+nav.tabs button.on{color:var(--accent)}
+.word{display:inline-block;margin:0 3px 6px;padding:3px 7px;border-radius:8px;background:#f1efe7;font-weight:650;font-size:17px;direction:ltr}
+.word.g{background:#dff0e5;color:#135c34}
+.word.a{background:#fdf0d5;color:#7a4a00}
+.word.r{background:#fbe0dd;color:#8f1d16}
+.ipa{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:16px;background:#f3f1e9;border-radius:10px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}
+.ipa .miss{color:var(--bad);font-weight:700}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#eceae1;color:var(--dim);margin:0 4px 4px 0}
+.pill.ok{background:#dff0e5;color:#135c34}.pill.bad{background:#fbe0dd;color:#8f1d16}
+.score{font-size:34px;font-weight:800;letter-spacing:-1px;direction:ltr;text-align:center}
+.score small{font-size:14px;font-weight:600;color:var(--dim);letter-spacing:0}
+.prog{height:7px;background:#e7e4d9;border-radius:99px;overflow:hidden;margin:12px 0}
+.prog>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.tip{background:#fff8e8;border:1px solid #f0dcae;border-radius:12px;padding:12px;font-size:14.5px;margin:10px 0}
+.tip b{color:#7a4a00}
+.big{font-size:22px;font-weight:800;direction:ltr;text-align:center;margin:10px 0}
+.opt{display:block;width:100%;text-align:right;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;margin:8px 0;font-size:16px;direction:ltr}
+.opt.sel{border-color:var(--accent);background:var(--accent2)}
+.opt.right{border-color:var(--ok);background:#e6f4ec}
+.opt.wrong{border-color:var(--bad);background:#fbe9e7}
+.stat{display:flex;gap:10px;margin:10px 0}
+.stat>div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;direction:ltr}
+.stat span{font-size:12px;color:var(--dim)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:78px;margin:12px 0}
+.bars>div{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-height:3px;opacity:.85}
+.bars>div.none{background:#dcd8cc}
+.rec{background:var(--accent);color:#fff;border-radius:99px;padding:16px;font-size:34px;line-height:1;width:76px;height:76px;margin:14px auto;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(13,107,79,.25)}
+.rec.on{background:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.center{text-align:center}
+ol.steps{padding-inline-start:20px;margin:8px 0}
+ol.steps li{margin:6px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.chk:last-child{border:0}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}
+.voc{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.voc:last-child{border:0}.voc b{direction:ltr}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin:22px 0 10px;line-height:1.7}
+.foot a{color:var(--dim)}
+.hidden{display:none!important}
+.spin{display:inline-block;width:15px;height:15px;border:2.5px solid #cfe3d9;border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-inline-end:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.svg{display:block}
+nav.tabs button .ic{display:flex;align-items:center;justify-content:center;height:22px}
+.rec .svg{width:34px;height:34px;stroke-width:1.9}
+.selfaudio{display:flex;align-items:center;gap:10px;background:#f3f1e9;border-radius:12px;padding:8px 10px;margin:10px 0}
+.selfaudio audio{height:34px;flex:1;max-width:100%}
+.selfaudio span{font-size:13px;white-space:nowrap}
+.hear{display:flex;gap:8px;margin:10px 0}
+.hear-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:#e8f2ec;color:#0d6b4f;border:1.5px solid #cfe3d9;border-radius:12px;padding:11px 8px;font-weight:700;font-size:14.5px}
+.hear-btn.alt{background:#fff;color:#3c5a50}
+.hear-btn .svg{width:16px;height:16px;fill:currentColor;stroke:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;background:#12211d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:700;font-size:15px;direction:ltr}
+.chip.on{background:var(--accent2);border-color:var(--accent);color:var(--accent)}
+.typein{flex:1;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;direction:ltr}
+details summary{cursor:pointer;padding:6px 0}
+.chat{display:flex;flex-direction:column;gap:9px;margin:12px 0;max-height:52vh;overflow-y:auto}
+.bub{padding:11px 13px;border-radius:14px;font-size:15.5px;line-height:1.5;max-width:92%}
+.bub.bot{background:#f1efe7;align-self:flex-start}
+.bub.me{background:#dff0e5;align-self:flex-end}
+.mini{margin-top:7px;font-size:12.5px;color:#0d6b4f;font-weight:700;display:flex;align-items:center;gap:5px}
+.mini .svg{width:13px;height:13px;fill:currentColor;stroke:none}
+#updBar{position:fixed;left:0;right:0;bottom:70px;background:#12211d;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;padding:11px 14px;font-size:14px;z-index:70}
+#updBar button{background:#fff;color:#12211d;font-weight:800;padding:7px 13px;border-radius:9px;font-size:13.5px}
+
+@media (min-width:760px){
+  body{padding-top:6px}
+  .wrap{max-width:680px}
+  header.top .wrap{max-width:680px}
+  .big{font-size:26px}
+  nav.tabs{max-width:680px;margin:0 auto;border-radius:14px 14px 0 0;border-inline:1px solid var(--line)}
+}
+</style>
+</head><body>
+<script>const DATA={"drills":[{"id":"p_b","title":"p و b","why":"أشهر مشكلة للمصريين: pen بتطلع ben. العربي فيه b بس مفيش p.","tip":"p: اقفل شفايفك وباعدهم بانفجار من غير صوت من الزور. حط ورقة قدام بقك، لازم تتحرك.","sounds":["p","b"],"items":[{"en":"pen","ipa":"p ɛ n","w":[{"t":"pen","n":3}]},{"en":"cap","ipa":"k æ p","w":[{"t":"cap","n":3}]},{"en":"copy","ipa":"k ɑ p i","w":[{"t":"copy","n":4}]},{"en":"pass the pepper","ipa":"p æ s ð ə p ɛ p ə ɹ","w":[{"t":"pass","n":3},{"t":"the","n":2},{"t":"pepper","n":5}]},{"en":"please pay","ipa":"p l i z p e ɪ","w":[{"t":"please","n":4},{"t":"pay","n":3}]}],"vocab":[{"w":"copy","ar":"نسخة / ينسخ"},{"w":"pepper","ar":"فلفل"}]},{"id":"v_f","title":"v و f","why":"v بتطلع f أو b. very بتطلع fery.","tip":"v: حط سنانك العلوية على شفتك السفلية وطلع صوت من الزور (زي زنة). f نفس الوضع بس من غير صوت.","sounds":["v","f"],"items":[{"en":"very","ipa":"v ɛ ɹ i","w":[{"t":"very","n":4}]},{"en":"love","ipa":"l ʌ v","w":[{"t":"love","n":3}]},{"en":"seven","ipa":"s ɛ v ə n","w":[{"t":"seven","n":5}]},{"en":"very fine","ipa":"v ɛ ɹ i f a ɪ n","w":[{"t":"very","n":4},{"t":"fine","n":4}]},{"en":"save five files","ipa":"s e ɪ v f a ɪ v f a ɪ l z","w":[{"t":"save","n":4},{"t":"five","n":4},{"t":"files","n":5}]}],"vocab":[{"w":"save","ar":"يوفر / يحفظ"},{"w":"fine","ar":"كويس / غرامة"}]},{"id":"th","title":"th (ث و ذ)","why":"think بتطلع sink أو tink. العربي مفيش فيه th خالص.","tip":"حط طرف لسانك بين سنانك وطلع هوا. think = ثينك، this = ذيس. متلمسش سنانك بلسانك.","sounds":["θ","ð"],"items":[{"en":"think","ipa":"θ ɪ ŋ k","w":[{"t":"think","n":4}]},{"en":"three","ipa":"θ ɹ i","w":[{"t":"three","n":3}]},{"en":"thirty","ipa":"θ ɜ ɹ d i","w":[{"t":"thirty","n":5}]},{"en":"thank you","ipa":"θ æ ŋ k j u","w":[{"t":"thank","n":4},{"t":"you","n":2}]},{"en":"I think this is the third one","ipa":"a ɪ θ ɪ ŋ k ð ɪ s ɪ z ð ə θ ɜ ɹ d w ʌ n","w":[{"t":"I","n":2},{"t":"think","n":4},{"t":"this","n":3},{"t":"is","n":2},{"t":"the","n":2},{"t":"third","n":4},{"t":"one","n":3}]}],"vocab":[{"w":"think","ar":"يفكر / يعتقد"},{"w":"third","ar":"التالت"}]},{"id":"ng","title":"ng في آخر الكلمة","why":"working بتطلع workin. الصوت بيقف عند n بدل ŋ.","tip":"ŋ: صوت من غير ما لسانك يلمس سقف بقك. جرب تقول sing وكانك بتغني.","sounds":["ŋ"],"items":[{"en":"sing","ipa":"s ɪ ŋ","w":[{"t":"sing","n":3}]},{"en":"working","ipa":"w ɜ ɹ k ɪ ŋ","w":[{"t":"working","n":6}]},{"en":"thinking","ipa":"θ ɪ ŋ k ɪ ŋ","w":[{"t":"thinking","n":6}]},{"en":"I'm working on something","ipa":"a ɪ m w ɜ ɹ k ɪ ŋ ɑ n s ʌ m θ ɪ ŋ","w":[{"t":"I'm","n":3},{"t":"working","n":6},{"t":"on","n":2},{"t":"something","n":6}]}],"vocab":[{"w":"working","ar":"بيشتغل"},{"w":"something","ar":"حاجة"}]},{"id":"ship_sheep","title":"ship و sheep","why":"الفرق بين الكسرة القصيرة والطويلة: i قصيرة و i طويل.","tip":"ship: قصيرة وسريعة. sheep: طويلة وشفايفك ممدودة. لو مدتها هتبقى sheep.","sounds":["ɪ","i"],"items":[{"en":"ship","ipa":"ʃ ɪ p","w":[{"t":"ship","n":3}]},{"en":"sheep","ipa":"ʃ i p","w":[{"t":"sheep","n":3}]},{"en":"live","ipa":"l a ɪ v","w":[{"t":"live","n":4}]},{"en":"leave","ipa":"l i v","w":[{"t":"leave","n":3}]},{"en":"I need to sit and eat","ipa":"a ɪ n i d t u s ɪ t ə n d i t","w":[{"t":"I","n":2},{"t":"need","n":3},{"t":"to","n":2},{"t":"sit","n":3},{"t":"and","n":3},{"t":"eat","n":2}]}],"vocab":[{"w":"leave","ar":"يسيب / إجازة"},{"w":"need","ar":"محتاج"}]},{"id":"bad_bed","title":"bad و bed","why":"æ و e بيلخبطوا، فالكلام يطلع مش واضح.","tip":"bad: افتح بقك أكتر (زي ما الدكتور بيقول آ). bed: أقل فتحة، زي e في بيت.","sounds":["æ","ɛ"],"items":[{"en":"bad","ipa":"b æ d","w":[{"t":"bad","n":3}]},{"en":"bed","ipa":"b ɛ d","w":[{"t":"bed","n":3}]},{"en":"man","ipa":"m æ n","w":[{"t":"man","n":3}]},{"en":"men","ipa":"m ɛ n","w":[{"t":"men","n":3}]},{"en":"the man said it was bad","ipa":"ð ə m æ n s ɛ d ɪ t w ɑ z b æ d","w":[{"t":"the","n":2},{"t":"man","n":3},{"t":"said","n":3},{"t":"it","n":2},{"t":"was","n":3},{"t":"bad","n":3}]}],"vocab":[{"w":"said","ar":"قال"}]},{"id":"r_l","title":"r و l","why":"right بتطلع light، والاسم/الكلمة تتغير معناها.","tip":"r: لسانك يرجع لورا من غير ما يلمس سقف بقك. l: طرف لسانك يلمس سقف بقك ورا السنان.","sounds":["ɹ","l"],"items":[{"en":"right","ipa":"ɹ a ɪ t","w":[{"t":"right","n":4}]},{"en":"light","ipa":"l a ɪ t","w":[{"t":"light","n":4}]},{"en":"road","ipa":"ɹ o ʊ d","w":[{"t":"road","n":4}]},{"en":"load","ipa":"l o ʊ d","w":[{"t":"load","n":4}]},{"en":"really rarely","ipa":"ɹ ɪ l i ɹ ɛ ɹ l i","w":[{"t":"really","n":4},{"t":"rarely","n":5}]}],"vocab":[{"w":"right","ar":"صح / يمين"},{"w":"light","ar":"نور / خفيف"}]},{"id":"clusters","title":"حروف متلزقة (clusters)","why":"street بتطلع istreet لأن العربي مش بيبدأ بحرفين ساكنين.","tip":"ابدأ بالحرف الأول على طول من غير همزة قبله: st- في street، و str- في stress.","sounds":["t","s","ɹ"],"items":[{"en":"street","ipa":"s t ɹ i t","w":[{"t":"street","n":5}]},{"en":"stress","ipa":"s t ɹ ɛ s","w":[{"t":"stress","n":5}]},{"en":"asked","ipa":"æ s k t","w":[{"t":"asked","n":4}]},{"en":"months","ipa":"m ʌ n θ s","w":[{"t":"months","n":5}]},{"en":"I started straight away","ipa":"a ɪ s t ɑ ɹ t ɪ d s t ɹ e ɪ t ə w e ɪ","w":[{"t":"I","n":2},{"t":"started","n":7},{"t":"straight","n":6},{"t":"away","n":4}]}],"vocab":[{"w":"started","ar":"بدأ"},{"w":"straight","ar":"على طول / مستقيم"}]},{"id":"endings","title":"آخر الكلمة: -ed و -s","why":"worked بتطلع work-ed بزيادة، أو played بتطلع play-ed.","tip":"بعد k/s/p صوت t. بعد t/d صوت id. بعد الأصوات الصايحة صوت d: play → playd.","sounds":["t","d"],"items":[{"en":"worked","ipa":"w ɜ ɹ k t","w":[{"t":"worked","n":5}]},{"en":"wanted","ipa":"w ɔ n t ɪ d","w":[{"t":"wanted","n":6}]},{"en":"played","ipa":"p l e ɪ d","w":[{"t":"played","n":5}]},{"en":"we worked and played","ipa":"w i w ɜ ɹ k t ə n d p l e ɪ d","w":[{"t":"we","n":2},{"t":"worked","n":5},{"t":"and","n":3},{"t":"played","n":5}]}],"vocab":[{"w":"worked","ar":"اشتغل"},{"w":"wanted","ar":"كان عايز"}]},{"id":"w_v","title":"w و v","why":"west و vest بيتقالوا زي بعض.","tip":"w: شفايفك مدورة من غير سنان. v: سنانك على شفتك. west = وست، vest = ڤست.","sounds":["w","v"],"items":[{"en":"west","ipa":"w ɛ s t","w":[{"t":"west","n":4}]},{"en":"vest","ipa":"v ɛ s t","w":[{"t":"vest","n":4}]},{"en":"wine","ipa":"w a ɪ n","w":[{"t":"wine","n":4}]},{"en":"vine","ipa":"v a ɪ n","w":[{"t":"vine","n":4}]},{"en":"a wet vest","ipa":"ə w ɛ t v ɛ s t","w":[{"t":"a","n":1},{"t":"wet","n":3},{"t":"vest","n":4}]}],"vocab":[{"w":"vest","ar":"فانلة داخلية"}]}],"sentences":[{"en":"Could you repeat that more slowly, please?","ipa":"k ʊ d j u ɹ ɪ p i t ð æ t m ɔ ɹ s l o ʊ l i p l i z","w":[{"t":"Could","n":3},{"t":"you","n":2},{"t":"repeat","n":5},{"t":"that","n":3},{"t":"more","n":3},{"t":"slowly","n":6},{"t":"please","n":4}],"vocab":[{"w":"repeat","ar":"يعيد"},{"w":"slowly","ar":"ببطء"}],"focus":"repeat, slowly"},{"en":"I'd like to schedule a meeting for Thursday afternoon.","ipa":"a ɪ d l a ɪ k t u s k ɛ d ʒ ʊ l ə m i t ɪ ŋ f ɔ ɹ θ ɜ ɹ z d e ɪ æ f t ə ɹ n u n","w":[{"t":"I'd","n":3},{"t":"like","n":4},{"t":"to","n":2},{"t":"schedule","n":7},{"t":"a","n":1},{"t":"meeting","n":5},{"t":"for","n":3},{"t":"Thursday","n":7},{"t":"afternoon","n":8}],"vocab":[{"w":"schedule","ar":"يحدد موعد"},{"w":"meeting","ar":"اجتماع"}],"focus":"schedule"},{"en":"The report should be finished by the end of this week.","ipa":"ð ə ɹ i p ɔ ɹ t ʃ ʊ d b i f ɪ n ɪ ʃ t b a ɪ ð ə ɛ n d ʌ v ð ɪ s w i k","w":[{"t":"The","n":2},{"t":"report","n":6},{"t":"should","n":3},{"t":"be","n":2},{"t":"finished","n":6},{"t":"by","n":3},{"t":"the","n":2},{"t":"end","n":3},{"t":"of","n":2},{"t":"this","n":3},{"t":"week","n":3}],"vocab":[{"w":"report","ar":"تقرير"},{"w":"finished","ar":"خلص"}],"focus":"finished, week"},{"en":"I think we need to look at the numbers more carefully.","ipa":"a ɪ θ ɪ ŋ k w i n i d t u l ʊ k æ t ð ə n ʌ m b ə ɹ z m ɔ ɹ k ɛ ɹ f ə l i","w":[{"t":"I","n":2},{"t":"think","n":4},{"t":"we","n":2},{"t":"need","n":3},{"t":"to","n":2},{"t":"look","n":3},{"t":"at","n":2},{"t":"the","n":2},{"t":"numbers","n":7},{"t":"more","n":3},{"t":"carefully","n":7}],"vocab":[{"w":"numbers","ar":"أرقام"},{"w":"carefully","ar":"بحذر / بتركيز"}],"focus":"think, numbers"},{"en":"Thank you for your patience, I'll check that right away.","ipa":"θ æ ŋ k j u f ɔ ɹ j ɔ ɹ p e ɪ ʃ ə n s a ɪ l t ʃ ɛ k ð æ t ɹ a ɪ t ə w e ɪ","w":[{"t":"Thank","n":4},{"t":"you","n":2},{"t":"for","n":3},{"t":"your","n":3},{"t":"patience","n":7},{"t":"I'll","n":3},{"t":"check","n":4},{"t":"that","n":3},{"t":"right","n":4},{"t":"away","n":4}],"vocab":[{"w":"patience","ar":"صبر"},{"w":"right away","ar":"على طول"}],"focus":"thank, patience"},{"en":"Although the deadline was tight, we managed to deliver everything.","ipa":"ɔ l ð o ʊ ð ə d ɛ d l a ɪ n w ɑ z t a ɪ t w i m æ n ə d ʒ d t u d ɪ l ɪ v ə ɹ ɛ v ɹ i θ ɪ ŋ","w":[{"t":"Although","n":5},{"t":"the","n":2},{"t":"deadline","n":7},{"t":"was","n":3},{"t":"tight","n":4},{"t":"we","n":2},{"t":"managed","n":7},{"t":"to","n":2},{"t":"deliver","n":7},{"t":"everything","n":7}],"vocab":[{"w":"deadline","ar":"آخر ميعاد"},{"w":"tight","ar":"ضيق / مضغوط"},{"w":"deliver","ar":"يسلّم"}],"focus":"although, tight"}],"assessSentences":[{"en":"The weather is nice today.","ipa":"ð ə w ɛ ð ə ɹ ɪ z n a ɪ s t ə d e ɪ","w":[{"t":"The","n":2},{"t":"weather","n":5},{"t":"is","n":2},{"t":"nice","n":4},{"t":"today","n":5}],"level":"A2"},{"en":"I usually get home around five in the evening.","ipa":"a ɪ j u ʒ ə w ə l i g ɛ t h o ʊ m ə ɹ a ʊ n d f a ɪ v ɪ n ð ə i v n ɪ ŋ","w":[{"t":"I","n":2},{"t":"usually","n":8},{"t":"get","n":3},{"t":"home","n":4},{"t":"around","n":6},{"t":"five","n":4},{"t":"in","n":2},{"t":"the","n":2},{"t":"evening","n":5}],"level":"A2+"},{"en":"My manager asked me to check the report before Friday.","ipa":"m a ɪ m æ n ə d ʒ ə ɹ æ s k t m i t u t ʃ ɛ k ð ə ɹ i p ɔ ɹ t b ɪ f ɔ ɹ f ɹ a ɪ d i","w":[{"t":"My","n":3},{"t":"manager","n":8},{"t":"asked","n":4},{"t":"me","n":2},{"t":"to","n":2},{"t":"check","n":4},{"t":"the","n":2},{"t":"report","n":6},{"t":"before","n":5},{"t":"Friday","n":6}],"level":"B1"},{"en":"I've been working on this project for almost two months.","ipa":"a ɪ v b ɪ n w ɜ ɹ k ɪ ŋ ɑ n ð ɪ s p ɹ ɑ d ʒ ɛ k t f ɔ ɹ ɔ l m o ʊ s t t u m ʌ n θ s","w":[{"t":"I've","n":3},{"t":"been","n":3},{"t":"working","n":6},{"t":"on","n":2},{"t":"this","n":3},{"t":"project","n":8},{"t":"for","n":3},{"t":"almost","n":7},{"t":"two","n":2},{"t":"months","n":5}],"level":"B1+"},{"en":"The results were better than we had expected, considering the circumstances.","ipa":"ð ə ɹ ɪ z ʌ l t s w ɜ ɹ b ɛ t ə ɹ ð æ n w i h æ d ɪ k s p ɛ k t ə d k ə n s ɪ d ə ɹ ɪ ŋ ð ə s ɜ ɹ k ə m s t æ n s ə z","w":[{"t":"The","n":2},{"t":"results","n":7},{"t":"were","n":3},{"t":"better","n":5},{"t":"than","n":3},{"t":"we","n":2},{"t":"had","n":3},{"t":"expected","n":9},{"t":"considering","n":10},{"t":"the","n":2},{"t":"circumstances","n":13}],"level":"B2"},{"en":"Had we known about the delay earlier, we could have adjusted the schedule.","ipa":"h æ d w i n o ʊ n ə b a ʊ t ð ə d ɪ l e ɪ ɜ ɹ l i ə ɹ w i k ʊ d h æ v ə d ʒ ʌ s t ɪ d ð ə s k ɛ d ʒ ʊ l","w":[{"t":"Had","n":3},{"t":"we","n":2},{"t":"known","n":4},{"t":"about","n":5},{"t":"the","n":2},{"t":"delay","n":5},{"t":"earlier","n":6},{"t":"we","n":2},{"t":"could","n":3},{"t":"have","n":3},{"t":"adjusted","n":8},{"t":"the","n":2},{"t":"schedule","n":7}],"level":"C1"}],"mcq":[{"q":"She ____ to work by bus every day.","opts":["goes","go","going","gone"],"a":0,"band":"A2"},{"q":"I've lived in Cairo ____ 2019.","opts":["since","for","from","during"],"a":0,"band":"A2"},{"q":"There isn't ____ milk in the fridge.","opts":["any","some","no","many"],"a":0,"band":"A2"},{"q":"He is much taller ____ his brother.","opts":["than","then","that","as"],"a":0,"band":"A2"},{"q":"If it ____ tomorrow, we will cancel the trip.","opts":["rains","will rain","rained","would rain"],"a":0,"band":"B1"},{"q":"I'm looking forward to ____ you.","opts":["meeting","meet","met","be met"],"a":0,"band":"B1"},{"q":"By the time we arrived, the film ____.","opts":["had started","has started","started","starts"],"a":0,"band":"B1+"},{"q":"She suggested ____ a short break.","opts":["taking","to take","take","took"],"a":0,"band":"B1+"},{"q":"I wish I ____ more time yesterday.","opts":["had had","have","had","would have"],"a":0,"band":"B2"},{"q":"The new system ____ next month.","opts":["will be installed","will install","is installing","installs"],"a":0,"band":"B1+"},{"q":"He's not used to ____ up early.","opts":["getting","get","got","gets"],"a":0,"band":"B1+"},{"q":"____ hard he tried, he couldn't open the door.","opts":["However","Whatever","Although","Despite"],"a":0,"band":"B2"},{"q":"The proposal was turned ____ because of budget cuts.","opts":["down","off","out","over"],"a":0,"band":"B2"},{"q":"The meeting has been put ____ until next Tuesday.","opts":["off","out","down","away"],"a":0,"band":"B2"},{"q":"Had I known about the delay, I ____ differently.","opts":["would have acted","would act","had acted","acted"],"a":0,"band":"C1"},{"q":"It's high time we ____ this seriously.","opts":["took","take","will take","have taken"],"a":0,"band":"C1"},{"q":"Not until much later ____ the truth.","opts":["did he learn","he learned","he did learn","learned he"],"a":0,"band":"C1"},{"q":"The team is ____ pressure to finish before the deadline.","opts":["under","on","in","at"],"a":0,"band":"B2"}],"passage":{"text":"Remote work was once a rare perk. Today, in many companies, it is simply how business gets done. Studies suggest that most employees value flexibility more than a small pay rise, and that productivity in many roles does not fall when people work from home. The difficulty is not output but coordination: decisions that once took five minutes in a corridor can take two days in a chat thread. Companies that handle it well tend to set clear expectations about response times, and keep a few hours of overlap when everyone is available.","qs":[{"q":"According to the passage, most employees value flexibility more than…","opts":["a small pay rise","a promotion","extra holiday","job security"],"a":0},{"q":"What does the passage say is the main difficulty with remote work?","opts":["coordination","productivity","technology","cost"],"a":0},{"q":"What do companies that handle remote work well do?","opts":["set clear expectations about response times","pay employees more","require everyone in the office","reduce the number of meetings"],"a":0}]},"freePrompts":[{"en":"Tell me about your job. What do you do?","ar":"اتكلم عن شغلك"},{"en":"What did you do yesterday?","ar":"عملت ايه امبارح؟"},{"en":"Describe a problem you solved at work.","ar":"احكي مشكلة حليتها في الشغل"}],"conversations":[{"id":"call","title":"عميل على التليفون","ar":"شغلك نفسه: عميل بيتكلم معاك. هو بيرد عليك بالصوت وانت ترد.","nodes":[{"say":"Good morning, thank you for calling. How can I help you today?","hint":"قول صباح الخير واسأله ازاي تقدر تساعده","any":["help","problem","issue","order","account","question","delivery"],"goto":1},{"say":"I see. Could you give me your order number, please?","hint":"قول رقم الطلب","any":["number","order","it's","is","yes","sure"],"goto":2},{"say":"Thank you. I've found your order. It was delivered two days ago. Is that correct?","hint":"أكد أو انفي","any":["yes","correct","right","no","not","actually"],"goto":3},{"say":"I understand. What exactly is the problem with the item?","hint":"قول المشكلة: مكسور، غلط، متأخر","any":["broken","damaged","wrong","missing","late","not working","cracked","different"],"goto":4},{"say":"I'm sorry about that. I can offer you a replacement or a refund. Which would you prefer?","hint":"اختار: استبدال ولا استرجاع فلوس","any":["refund","replacement","money","new one","replace"],"goto":5},{"say":"That's fine. I've processed it, and you'll get an email within 24 hours. Is there anything else I can help with?","hint":"اقفل المكالمة بلطف","any":["no","nothing","that's all","thank you","thanks","bye"],"goto":6},{"say":"Thank you for calling. Have a good day.","hint":"","any":[],"goto":-1}]},{"id":"interview","title":"مقابلة شغل","ar":"أسئلة المقابلة الحقيقية، بإجابات مفتوحة.","nodes":[{"say":"Thanks for coming in today. Could you tell me a little about yourself?","hint":"عرّف بنفسك في جملتين","any":["my name","i am","i work","i'm","i have"],"goto":1},{"say":"What do you do in your current job?","hint":"قول بتعمل ايه دلوقتي","any":["work","customer","support","team","manage","handle","i do"],"goto":2},{"say":"Can you give me an example of a difficult situation you handled?","hint":"احكي موقف صعب حليته","any":["when","one time","i had","customer","problem","solved","handled"],"goto":3},{"say":"How do you work under pressure?","hint":"اتكلم عن الضغط والتنظيم","any":["pressure","calm","priorit","plan","focus","stress","organize"],"goto":4},{"say":"And why do you want to work here?","hint":"قول ليه الشركة دي","any":["because","company","grow","learn","opportunity","interested","like"],"goto":5},{"say":"Thank you. Do you have any questions for us?","hint":"اسأل سؤال واحد","any":["yes","what","how","when","could you","can you","training","team"],"goto":6},{"say":"Good questions. We'll be in touch by the end of the week. Thanks again.","hint":"","any":[],"goto":-1}]},{"id":"smalltalk","title":"كلام مع زميل","ar":"كلام عادي في الشغل، أسهل وأسرع من اللي انت متوقعه.","nodes":[{"say":"Morning! How was your weekend?","hint":"قول عن الويكند","any":["good","fine","nice","great","okay","busy","it was"],"goto":1},{"say":"Nice. Did you do anything special?","hint":"قول حاجة عملتها","any":["yes","no","went","stayed","visited","watched","played","rested"],"goto":2},{"say":"By the way, did you see the email about the new schedule?","hint":"أكد أو انفي إنك شفته","any":["yes","no","i saw","haven't","not yet","this morning"],"goto":3},{"say":"What do you think about it?","hint":"قول رأيك","any":["think","good","bad","better","hard","i like","i don't","agree"],"goto":4},{"say":"Same here. Do you want to grab a coffee before the meeting?","hint":"وافق أو اعتذر","any":["yes","sure","okay","no","sorry","can't","let's"],"goto":5},{"say":"Great. See you in ten minutes.","hint":"","any":[],"goto":-1}]},{"id":"cafe","title":"في الكافيه","ar":"تطلب حاجة، تختار مقاس، وتدفع. قصيرة وسريعة.","nodes":[{"say":"Hi there! What can I get for you today?","hint":"اطلب حاجة: قهوة، شاي، عصير","any":["coffee","tea","latte","cappuccino","water","juice","please","i'd like","can i"],"goto":1},{"say":"Sure. Would you like it small, medium or large?","hint":"اختار المقاس","any":["small","medium","large","big","regular"],"goto":2},{"say":"Anything to eat with that? We have croissants and cake.","hint":"وافق أو اعتذر","any":["yes","no","croissant","cake","nothing","just","thanks"],"goto":3},{"say":"Great. Is that for here or to go?","hint":"هنا ولا تيك أواي","any":["here","to go","takeaway","take away","outside"],"goto":4},{"say":"That's seventy pounds. Card or cash?","hint":"اختار طريقة الدفع","any":["card","cash","credit","debit","visa"],"goto":5},{"say":"Perfect. It'll be ready in a minute. Have a nice day!","hint":"","any":[],"goto":-1}]},{"id":"hotel","title":"تشيك إن في فندق","ar":"وصلت الفندق وعايز تدخل أوضتك.","nodes":[{"say":"Good evening. Welcome to the hotel. Do you have a reservation?","hint":"قول عندك حجز","any":["yes","no","i have","booking","reservation","i booked"],"goto":1},{"say":"Could I have your name, please?","hint":"قول اسمك","any":["my name","it's","name is","i'm","mohamed"],"goto":2},{"say":"Thank you. You're booked for two nights. Is that right?","hint":"أكد أو صحّح","any":["yes","no","correct","two","three","right"],"goto":3},{"say":"Great. Would you like breakfast included for ten pounds per night?","hint":"وافق أو اعتذر","any":["yes","no","sure","thanks","not","please"],"goto":4},{"say":"Perfect. Here's your key card, room two hundred and four. The lift is on your right.","hint":"اشكره أو اسأل سؤال","any":["thank","thanks","where","lift","okay","great"],"goto":5},{"say":"Enjoy your stay. If you need anything, just call reception.","hint":"","any":[],"goto":-1}]}],"convStart":"Hi! I'll be the customer today. Answer me with your voice — I'll show you what I heard.","convRepair":"Sorry, I didn't catch that. Could you say it again, more slowly?"};const VOICE={"src":"./voice.ogg","clips":{"pen|n":[0.45,0.546],"pen|s":[1.696,0.801],"cap|n":[3.197,0.522],"cap|s":[4.419,0.789],"copy|n":[5.908,0.522],"copy|s":[7.131,0.731],"pass the pepper|n":[8.562,1.207],"pass the pepper|s":[10.47,1.614],"please pay|n":[12.783,0.824],"please pay|s":[14.308,1.207],"very|n":[16.215,0.592],"very|s":[17.507,0.662],"love|n":[18.869,0.639],"love|s":[20.207,0.952],"seven|n":[21.859,0.592],"seven|s":[23.151,0.72],"very fine|n":[24.571,0.882],"very fine|s":[26.153,1.173],"save five files|n":[28.026,1.207],"save five files|s":[29.933,1.672],"think|n":[32.305,0.406],"think|s":[33.412,0.848],"three|n":[34.959,0.499],"three|s":[36.158,0.662],"thirty|n":[37.52,0.441],"thirty|s":[38.661,0.662],"thank you|n":[40.023,0.685],"thank you|s":[41.408,0.801],"I think this is the third one|n":[42.909,1.823],"I think this is the third one|s":[45.431,2.531],"sing|n":[48.662,0.488],"sing|s":[49.85,0.697],"working|n":[51.247,0.65],"working|s":[52.597,0.778],"thinking|n":[54.074,0.592],"thinking|s":[55.367,0.929],"I'm working on something|n":[56.995,1.382],"I'm working on something|s":[59.077,1.939],"ship|n":[61.716,0.43],"ship|s":[62.845,0.604],"sheep|n":[64.149,0.348],"sheep|s":[65.197,0.604],"live|n":[66.501,0.65],"live|s":[67.851,0.998],"leave|n":[69.549,0.511],"leave|s":[70.76,0.894],"I need to sit and eat|n":[72.354,1.382],"I need to sit and eat|s":[74.436,1.962],"bad|n":[77.098,0.464],"bad|s":[78.262,0.604],"bed|n":[79.566,0.534],"bed|s":[80.8,0.766],"man|n":[82.266,0.731],"man|s":[83.697,0.848],"men|n":[85.245,0.65],"men|s":[86.595,0.964],"the man said it was bad|n":[88.258,1.463],"the man said it was bad|s":[90.421,1.892],"right|n":[93.014,0.534],"right|s":[94.248,0.801],"light|n":[95.749,0.522],"light|s":[96.971,0.731],"road|n":[98.402,0.464],"road|s":[99.567,0.755],"load|n":[101.021,0.546],"load|s":[102.267,0.743],"really rarely|n":[103.71,0.987],"really rarely|s":[105.397,1.753],"street|n":[107.85,0.464],"street|s":[109.014,0.639],"stress|n":[110.353,0.65],"stress|s":[111.703,0.824],"asked|n":[113.227,0.604],"asked|s":[114.531,1.08],"months|n":[116.31,0.731],"months|s":[117.742,0.859],"I started straight away|n":[119.301,1.382],"I started straight away|s":[121.382,1.765],"worked|n":[123.847,0.464],"worked|s":[125.012,0.615],"wanted|n":[126.327,0.557],"wanted|s":[127.584,0.813],"played|n":[129.097,0.499],"played|s":[130.296,0.685],"we worked and played|n":[131.681,1.126],"we worked and played|s":[133.507,1.66],"west|n":[135.867,0.592],"west|s":[137.159,0.766],"vest|n":[138.625,0.662],"vest|s":[139.987,1.057],"wine|n":[141.744,0.592],"wine|s":[143.036,0.871],"vine|n":[144.606,0.592],"vine|s":[145.898,0.964],"a wet vest|n":[147.562,0.998],"a wet vest|s":[149.26,1.312],"Could you repeat that more slowly, please?|n":[151.272,2.612],"Could you repeat that more slowly, please?|s":[154.584,3.123],"I'd like to schedule a meeting for Thursday afternoon.|n":[158.408,2.868],"I'd like to schedule a meeting for Thursday afternoon.|s":[161.975,3.831],"The report should be finished by the end of this week.|n":[166.506,2.775],"The report should be finished by the end of this week.|s":[169.981,3.471],"I think we need to look at the numbers more carefully.|n":[174.152,2.566],"I think we need to look at the numbers more carefully.|s":[177.418,3.32],"Thank you for your patience, I'll check that right away.|n":[181.439,2.926],"Thank you for your patience, I'll check that right away.|s":[185.064,4.319],"Although the deadline was tight, we managed to deliver everything.|n":[190.083,3.39],"Although the deadline was tight, we managed to deliver everything.|s":[194.173,4.621],"The weather is nice today.|n":[199.494,1.498],"The weather is nice today.|s":[201.692,1.939],"I usually get home around five in the evening.|n":[204.33,2.67],"I usually get home around five in the evening.|s":[207.701,3.971],"My manager asked me to check the report before Friday.|n":[212.371,2.961],"My manager asked me to check the report before Friday.|s":[216.032,4.098],"I've been working on this project for almost two months.|n":[220.83,2.821],"I've been working on this project for almost two months.|s":[224.351,3.738],"The results were better than we had expected, considering the circumstances.|n":[228.79,4.029],"The results were better than we had expected, considering the circumstances.|s":[233.518,5.433],"Had we known about the delay earlier, we could have adjusted the schedule.|n":[239.652,3.75],"Had we known about the delay earlier, we could have adjusted the schedule.|s":[244.102,5.062],"Tell me about your job. What do you do?|n":[249.863,2.345],"Tell me about your job. What do you do?|s":[252.909,2.961],"What did you do yesterday?|n":[256.569,1.509],"What did you do yesterday?|s":[258.778,1.892],"Describe a problem you solved at work.|n":[261.371,2.09],"Describe a problem you solved at work.|s":[264.161,2.763],"Hi! I'll be the customer today. Answer me with your voice — I'll show you what I heard.|n":[267.624,5.248],"Hi! I'll be the customer today. Answer me with your voice — I'll show you what I heard.|s":[273.571,7.372],"Good morning, thank you for calling. How can I help you today?|n":[281.644,3.274],"Good morning, thank you for calling. How can I help you today?|s":[285.618,4.075],"I see. Could you give me your order number, please?|n":[290.393,2.972],"I see. Could you give me your order number, please?|s":[294.065,4.087],"Thank you. I've found your order. It was delivered two days ago. Is that correct?|n":[298.851,4.586],"Thank you. I've found your order. It was delivered two days ago. Is that correct?|s":[304.137,6.409],"I understand. What exactly is the problem with the item?|n":[311.246,3.297],"I understand. What exactly is the problem with the item?|s":[315.243,4.528],"I'm sorry about that. I can offer you a replacement or a refund. Which would you prefer?|n":[320.471,5.12],"I'm sorry about that. I can offer you a replacement or a refund. Which would you prefer?|s":[326.291,6.966],"That's fine. I've processed it, and you'll get an email within 24 hours. Is there anything else I can help with?|n":[333.957,6.653],"That's fine. I've processed it, and you'll get an email within 24 hours. Is there anything else I can help with?|s":[341.309,8.916],"Thank you for calling. Have a good day.|n":[350.926,2.113],"Thank you for calling. Have a good day.|s":[353.739,3.216],"Thanks for coming in today. Could you tell me a little about yourself?|n":[357.655,3.506],"Thanks for coming in today. Could you tell me a little about yourself?|s":[361.861,4.609],"What do you do in your current job?|n":[367.17,1.695],"What do you do in your current job?|s":[369.565,2.601],"Can you give me an example of a difficult situation you handled?|n":[372.866,3.216],"Can you give me an example of a difficult situation you handled?|s":[376.781,4.017],"How do you work under pressure?|n":[381.499,1.556],"How do you work under pressure?|s":[383.754,2.113],"And why do you want to work here?|n":[386.567,1.718],"And why do you want to work here?|s":[388.985,2.287],"Thank you. Do you have any questions for us?|n":[391.973,2.949],"Thank you. Do you have any questions for us?|s":[395.621,3.564],"Good questions. We'll be in touch by the end of the week. Thanks again.|n":[399.886,4.029],"Good questions. We'll be in touch by the end of the week. Thanks again.|s":[404.614,5.538],"Morning! How was your weekend?|n":[410.852,1.765],"Morning! How was your weekend?|s":[413.317,2.229],"Nice. Did you do anything special?|n":[416.246,2.345],"Nice. Did you do anything special?|s":[419.291,3.344],"By the way, did you see the email about the new schedule?|n":[423.335,3.274],"By the way, did you see the email about the new schedule?|s":[427.309,4.156],"What do you think about it?|n":[432.165,1.324],"What do you think about it?|s":[434.188,1.579],"Same here. Do you want to grab a coffee before the meeting?|n":[436.467,3.088],"Same here. Do you want to grab a coffee before the meeting?|s":[440.256,3.901],"Great. See you in ten minutes.|n":[444.857,1.683],"Great. See you in ten minutes.|s":[447.24,2.531],"Hi there! What can I get for you today?|n":[450.471,4.087],"Hi there! What can I get for you today?|s":[455.258,5.201],"Sure. Would you like it small, medium or large?|n":[461.159,2.531],"Sure. Would you like it small, medium or large?|s":[464.39,3.704],"Anything to eat with that? We have croissants and cake.|n":[468.793,3.262],"Anything to eat with that? We have croissants and cake.|s":[472.756,4.412],"Great. Is that for here or to go?|n":[477.867,2.252],"Great. Is that for here or to go?|s":[480.82,2.821],"That's seventy pounds. Card or cash?|n":[484.341,2.368],"That's seventy pounds. Card or cash?|s":[487.409,3.274],"Perfect. It'll be ready in a minute. Have a nice day!|n":[491.383,2.972],"Perfect. It'll be ready in a minute. Have a nice day!|s":[495.055,4.214],"Good evening. Welcome to the hotel. Do you have a reservation?|n":[499.97,3.506],"Good evening. Welcome to the hotel. Do you have a reservation?|s":[504.176,4.505],"Could I have your name, please?|n":[509.38,1.8],"Could I have your name, please?|s":[511.88,2.101],"Thank you. You're booked for two nights. Is that right?|n":[514.681,3.123],"Thank you. You're booked for two nights. Is that right?|s":[518.504,4.365],"Great. Would you like breakfast included for ten pounds per night?|n":[523.57,3.274],"Great. Would you like breakfast included for ten pounds per night?|s":[527.544,4.714],"Perfect. Here's your key card, room two hundred and four. The lift is on your right.|n":[532.957,4.934],"Perfect. Here's your key card, room two hundred and four. The lift is on your right.|s":[538.591,6.641],"Enjoy your stay. If you need anything, just call reception.|n":[545.932,3.727],"Enjoy your stay. If you need anything, just call reception.|s":[550.359,5.004],"Sorry, I didn't catch that. Could you say it again, more slowly?|n":[556.063,3.843],"Sorry, I didn't catch that. Could you say it again, more slowly?|s":[560.606,5.538]}};</script>
+<script type="module">
+const workerCode="import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs';\n// 16 kHz, 25 ms Povey windows, 10 ms frames, reflected ends, 80 natural-log mel bins.\nconst N=512, W=400, H=160, K=80, EPS=2**-23;\nconst win=Float64Array.from({length:W},(_,i)=>(0.5-0.5*Math.cos(2*Math.PI*i/(W-1)))**0.85);\nconst rev=Uint16Array.from({length:N},(_,i)=>{let j=0; for(let k=0;k<9;k++){j=(j<<1)|(i&1);i>>=1;}return j;});\nconst cos=Float64Array.from({length:N/2},(_,i)=>Math.cos(-2*Math.PI*i/N));\nconst sin=Float64Array.from({length:N/2},(_,i)=>Math.sin(-2*Math.PI*i/N));\nconst mel=x=>1127*Math.log1p(x/700);\nconst freq=Float64Array.from({length:N/2},(_,i)=>mel(16000*i/N));\nconst left=mel(20), dx=(mel(7600)-left)/(K+1);\nconst filters=Array.from({length:K},(_,m)=>Array.from(freq,(f,i)=>[i,Math.max(0,1-Math.abs(f-(left+(m+1)*dx))/dx)]).filter(v=>v[1]>0));\nfunction fbank(wave) {\n  if(wave.length<400) throw new Error('Audio too short.');\n  const frames=Math.floor((wave.length+H/2)/H), values=new Float32Array(K*frames);\n  const frame=new Float64Array(W), re=new Float64Array(N), im=new Float64Array(N), power=new Float64Array(N/2);\n  for(let fr=0;fr<frames;fr++){\n    let sum=0;\n    for(let i=0;i<W;i++) { let s=fr*H-(W-H)/2+i;\n      if(s<0)s=-s-1; if(s>=wave.length)s=2*wave.length-1-s; frame[i]=wave[s]; sum+=frame[i]; }\n    const avg=sum/W; re.fill(0); im.fill(0);\n    for(let i=0;i<W;i++)re[rev[i]]=((frame[i]-avg)-0.97*(frame[Math.max(0,i-1)]-avg))*win[i];\n    for(let span=2;span<=N;span*=2){ const half=span/2, step=N/span;\n      for(let start=0;start<N;start+=span) for(let j=0;j<half;j++){\n        const a=start+j,b=a+half,k=step*j;\n        const r=re[b]*cos[k]-im[b]*sin[k], t=re[b]*sin[k]+im[b]*cos[k];\n        re[b]=re[a]-r; im[b]=im[a]-t; re[a]+=r; im[a]+=t;\n      }\n    }\n    for(let i=0;i<N/2;i++)power[i]=re[i]**2+im[i]**2;\n    for(let i=0;i<K;i++){let e=0;for(const [bin,w] of filters[i])e+=power[bin]*w;values[K*fr+i]=Math.log(Math.max(e,EPS));}\n  }\n  return {frames,values};\n}\n\n\nconst MODEL_URL = 'https://huggingface.co/cruizesync/zipa-small-crctc-500k-w8/resolve/8a09d7b71e526e86f9f6beff05194fe2e85ff936/model.w8.onnx';\nort.env.wasm.wasmPaths = \"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/\";\nort.env.wasm.numThreads = 1;\nlet sessionPromise;\nlet tokensPromise;\nasync function createSession() {return ort.InferenceSession.create(MODEL_URL, {executionProviders:['wasm'],graphOptimizationLevel:'basic'});}\nasync function tokens() {return {\"0\": \"<blk>\", \"1\": \"<sos/eos>\", \"2\": \"<unk>\", \"3\": \"▁\", \"4\": \"a\", \"5\": \"b\", \"6\": \"c\", \"7\": \"d\", \"8\": \"e\", \"9\": \"f\", \"10\": \"g\", \"11\": \"h\", \"12\": \"i\", \"13\": \"j\", \"14\": \"k\", \"15\": \"l\", \"16\": \"m\", \"17\": \"n\", \"18\": \"o\", \"19\": \"p\", \"20\": \"q\", \"21\": \"r\", \"22\": \"s\", \"23\": \"t\", \"24\": \"u\", \"25\": \"v\", \"26\": \"w\", \"27\": \"x\", \"28\": \"y\", \"29\": \"z\", \"30\": \"æ\", \"31\": \"ç\", \"32\": \"ð\", \"33\": \"ø\", \"34\": \"ħ\", \"35\": \"ŋ\", \"36\": \"œ\", \"37\": \"ǀ\", \"38\": \"ǁ\", \"39\": \"ǂ\", \"40\": \"ǃ\", \"41\": \"ɐ\", \"42\": \"ɑ\", \"43\": \"ɒ\", \"44\": \"ɓ\", \"45\": \"ɔ\", \"46\": \"ɕ\", \"47\": \"ɖ\", \"48\": \"ɗ\", \"49\": \"ɘ\", \"50\": \"ə\", \"51\": \"ɛ\", \"52\": \"ɜ\", \"53\": \"ɞ\", \"54\": \"ɟ\", \"55\": \"ɠ\", \"56\": \"ɢ\", \"57\": \"ɣ\", \"58\": \"ɤ\", \"59\": \"ɥ\", \"60\": \"ɦ\", \"61\": \"ɧ\", \"62\": \"ɨ\", \"63\": \"ɪ\", \"64\": \"ɬ\", \"65\": \"ɭ\", \"66\": \"ɮ\", \"67\": \"ɯ\", \"68\": \"ɰ\", \"69\": \"ɱ\", \"70\": \"ɲ\", \"71\": \"ɳ\", \"72\": \"ɴ\", \"73\": \"ɵ\", \"74\": \"ɶ\", \"75\": \"ɸ\", \"76\": \"ɹ\", \"77\": \"ɺ\", \"78\": \"ɻ\", \"79\": \"ɽ\", \"80\": \"ɾ\", \"81\": \"ʀ\", \"82\": \"ʁ\", \"83\": \"ʂ\", \"84\": \"ʃ\", \"85\": \"ʄ\", \"86\": \"ʈ\", \"87\": \"ʉ\", \"88\": \"ʊ\", \"89\": \"ʋ\", \"90\": \"ʌ\", \"91\": \"ʍ\", \"92\": \"ʎ\", \"93\": \"ʏ\", \"94\": \"ʐ\", \"95\": \"ʑ\", \"96\": \"ʒ\", \"97\": \"ʔ\", \"98\": \"ʕ\", \"99\": \"ʘ\", \"100\": \"ʙ\", \"101\": \"ʛ\", \"102\": \"ʜ\", \"103\": \"ʝ\", \"104\": \"ʟ\", \"105\": \"ʡ\", \"106\": \"ʢ\", \"107\": \"ʰ\", \"108\": \"ʲ\", \"109\": \"ʷ\", \"110\": \"ʼ\", \"111\": \"ː\", \"112\": \"˞\", \"113\": \"ˠ\", \"114\": \"ˤ\", \"115\": \"̃\", \"116\": \"̚\", \"117\": \"̥\", \"118\": \"̩\", \"119\": \"̪\", \"120\": \"̴\", \"121\": \"̺\", \"122\": \"β\", \"123\": \"θ\", \"124\": \"χ\", \"125\": \"ᶑ\", \"126\": \"ⱱ\"};}\nfunction decode(output, length, vocab) {\n  const [batch, frames, classes] = output.dims;\n  if (batch !== 1) throw new Error('Unexpected model output shape.');\n  const ipa = [];\n  let previous = -1;\n  for (let t = 0; t < Math.min(Number(length), frames); t++) {\n    let id = 0;\n    for (let c = 1; c < classes; c++) if (output.data[t * classes + c] > output.data[t * classes + id]) id = c;\n    const token = vocab[id];\n    if (id !== previous && id > 3 && token) ipa.push(token.normalize('NFC'));\n    previous = id;\n  }\n  return ipa;\n}\nself.onmessage = async ({ data: { id, samples } }) => {\n  try {\n    let start = performance.now();\n    sessionPromise ??= createSession()\n      .catch(e => { sessionPromise = undefined; throw e; });\n    tokensPromise ??= tokens().catch(e => { tokensPromise = undefined; throw e; });\n    const [session, vocab] = await Promise.all([sessionPromise, tokensPromise]);\n    const modelWaitMs = performance.now() - start;\n    start = performance.now();\n    const { frames, values } = fbank(samples);\n    const featuresMs = performance.now() - start;\n    start = performance.now();\n    const { log_probs, log_probs_len } = await session.run({\n      x: new ort.Tensor('float32', values, [1, frames, 80]),\n      x_lens: new ort.Tensor('int64', BigInt64Array.of(BigInt(frames)), [1]),\n    });\n    const inferenceMs = performance.now() - start;\n    self.postMessage({ id, observed: decode(log_probs, log_probs_len.data[0], vocab),\n      tokens: Object.entries(vocab).filter(([i]) => Number(i) > 3).map(([,v]) => v.normalize('NFC')),\n      modelWaitMs, featuresMs, inferenceMs });\n  } catch (error) { self.postMessage({ id, error: String(error) }); }\n};\n";
+let workerUrl;
+async function recordAudio({ onStart, onFinish, onError }) {
+  if (!navigator.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) throw new Error('This browser cannot record here. Choose a recording instead.');
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  const stopTracks = () => stream.getTracks().forEach(track => track.stop());
+  try {
+    const types=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'];
+    const mimeType = types.find(type => MediaRecorder.isTypeSupported(type));
+    const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000, ...(mimeType ? { mimeType } : {}) });
+    const parts = [];
+    const stop = () => { if (recorder.state !== 'inactive') recorder.stop(); stopTracks(); };
+    let timer;
+    recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    recorder.onerror = () => { clearTimeout(timer); stopTracks(); onError(new Error('The browser could not record audio. Try choosing a recording.')); };
+    recorder.onstop = () => {
+      clearTimeout(timer); stopTracks();
+      const blob = new Blob(parts, { type: recorder.mimeType || parts[0]?.type || '' });
+      if (!blob.size) return onError(new Error('No audio recorded. Try again or choose a recording.'));
+      onFinish(blob);
+    };
+    recorder.start();
+    timer = setTimeout(stop, 9800);
+    onStart(stop);
+  } catch(e) { stopTracks(); throw e; }
+}
+
+const RATE = 16000;
+const MAX_SECONDS = 10;
+let worker;
+let id = 0;
+let current;
+
+async function mono16k(blob) {
+  if (!(blob instanceof Blob) || blob.size > 8_000_000) throw new Error('Choose an audio file under 8 MB.');
+  const decoder = new OfflineAudioContext(1, 1, RATE);
+  const decoded = await decoder.decodeAudioData(await blob.arrayBuffer());
+  if (decoded.duration < 0.25 || decoded.duration > MAX_SECONDS + 0.06) throw new Error('Choose a recording between 0.25 and 10 seconds.');
+  const ctx = new OfflineAudioContext(1, Math.min(decoded.length, RATE * MAX_SECONDS), RATE);
+  const source = ctx.createBufferSource();
+  source.buffer = decoded;
+  source.connect(ctx.destination);
+  source.start();
+  const mono = (await ctx.startRendering()).getChannelData(0);
+  if (!mono.some(v => Math.abs(v) >= 0.0003)) throw new Error('No speech signal found.');
+  return mono;
+}
+
+function compare(expected, observed) {
+  const n = expected.length, m = observed.length;
+  const d = Array.from({ length: n + 1 }, (_,i) => Array.from({ length: m + 1 }, (_,j) => !i || !j ? i+j : 0));
+  for (let i=1;i<=n;i++) for (let j=1;j<=m;j++) d[i][j] = Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(expected[i-1]!==observed[j-1]));
+  let i=n, j=m;
+  const out=[];
+  while (i || j) {
+    if (i && j && d[i][j] === d[i-1][j-1]+(expected[i-1]!==observed[j-1])) {
+      i--; j--;
+      out.push({kind:expected[i]===observed[j]?'match':'substitution',expected:expected[i],observed:observed[j],expectedIndex:i,observedIndex:j});
+    } else if (i && d[i][j]===d[i-1][j]+1) {
+      i--; out.push({kind:'deletion',expected:expected[i],expectedIndex:i});
+    } else {
+      j--; out.push({kind:'insertion',observed:observed[j],observedIndex:j});
+    }
+  }
+  return { alignment:out.reverse(), editDistance:d[n][m] };
+}
+
+async function assessPronunciation(audioBlob, expectedIpa = []) {
+  if (current) throw new Error('Wait for the current clip to finish.');
+  if (!Array.isArray(expectedIpa) || expectedIpa.length > 120 || expectedIpa.some(x => typeof x !== 'string')) throw new Error('Supply at most 120 IPA tokens.');
+  const requestId=++id;
+  current={id:requestId};
+  let timer;
+  try {
+    const samples=await mono16k(audioBlob);
+    const output=await new Promise((resolve,reject)=>{
+      worker ??= new Worker((workerUrl ??= URL.createObjectURL(new Blob([workerCode],{type:'application/javascript'}))),{type:'module'});
+      worker.onmessage=({data})=>{ if (data.id===requestId) data.error?reject(new Error(data.error)):resolve(data); };
+      worker.onerror=()=>{ worker.terminate(); worker=undefined; reject(new Error('The browser could not start the speech model.')); };
+      timer=setTimeout(()=>{ worker.terminate(); worker=undefined; reject(new Error('The speech model timed out. Try a faster connection or device.')); },180000);
+      worker.postMessage({id:requestId,samples},[samples.buffer]);
+    });
+    if (!output.observed.length) throw new Error('No phonemes recognized. Try recording again.');
+    const expected=expectedIpa.map(x=>x.normalize('NFC'));
+    const unknown=expected.filter(x=>!output.tokens.includes(x));
+    if (unknown.length) throw new Error('Unsupported IPA token: '+Array.from(new Set(unknown)).join(' '));
+    return {model:'ZIPA-CR Small int8',observed:output.observed,expected,
+      ...(expected.length ? compare(expected,output.observed) : {}),
+      modelWaitMs:output.modelWaitMs,featuresMs:output.featuresMs,inferenceMs:output.inferenceMs};
+  } finally { clearTimeout(timer); current=undefined; }
+}
+/* ===== مِعيار English — app logic ===== */
+const q = s => document.querySelector(s);
+const appEl = () => q('#app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const todayKey = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+
+const KEY = 'miyar.en.v2';
+function blankState(){ return { sessions: [], phon: {}, vocab: [], days: [], level: null, assess: null, goal: null, minutes: 45, onboarded: false }; }
+let S;
+try { S = Object.assign(blankState(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { S = blankState(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+const SVG = {
+  home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+  chart: '<path d="M5 19V11M10 19V6M15 19V13M20 19V9"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  ruler: '<path d="M3 9h18v6H3z"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  check: '<path d="M4 12l5 5L20 6"/>'
+};
+const ic = (n, cls) => `<svg class="svg ${cls || ''}" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG[n]}</svg>`;
+
+/* ---------- tips for Arabic speakers ---------- */
+const TIPS = {
+  'p': 'p مش موجودة في العربي. اطلع شفايفك وابعدهم بانفجار، مش b.',
+  'b': 'b: شفايفك تنفصل بصوت من الزور.',
+  'v': 'v: سنانك العلوية على شفتك السفلية، وصوت من الزور. مش f ومش b.',
+  'f': 'f: سنانك على شفتك من غير صوت.',
+  'θ': 'th في think: طرف لسانك بين سنانك وطلع هوا. مش s ومش t.',
+  'ð': 'th في this: نفس وضع اللسان بس بصوت (ذ).',
+  'ŋ': 'ŋ في working: صوت من الزور، لسانك مش بيلمس سقف بقك. متخليهاش n.',
+  'ɪ': 'ship قصيرة وسريعة. sheep طويلة. لو مدّيتها تبقى sheep.',
+  'i': 'i طويلة وشفايفك ممدودة (sheep).',
+  'æ': 'bad: افتح بقك أكتر، زي آ. bed أقل فتحة.',
+  'e': 'e في bed: أقل فتحة من bad.',
+  'ɛ': 'e في bed: أقل فتحة من bad.',
+  'ʌ': 'u في cut: صوت قصير في نص البق، مش a ولا o.',
+  'ə': 'الكسرة الخفيفة في أول الكلمة (about) — صوت قصير جدًا.',
+  'ɜ': 'er في her: صوت طويل في نص البق مع راء خفيفة.',
+  'ɹ': 'r: لسانك يرجع لورا من غير ما يلمس سقف بقك.',
+  'l': 'l: طرف لسانك يلمس سقف بقك ورا السنان.',
+  'w': 'w: شفايفك مدورة، من غير سنان. مش v.',
+  'tʃ': 'ch في chair: t + ش مع بعض.',
+  'dʒ': 'j في job: d + ج مع بعض.',
+  'ʒ': 's في measure: زي الجيم المصرية الخفيفة.',
+  'ʃ': 'sh: زي ش.',
+  's': 's: زي س، من غير ما تدخل لسانك بين سنانك.',
+  'z': 'z: زي ز بصوت.',
+  'ʊ': 'u قصيرة في book.',
+  'u': 'u طويلة في food.',
+  'ɔ': 'o في more: بق مستدير.',
+  'ɑ': 'a في car: بق مفتوح لورا.',
+  'aɪ': 'i في my: آي.',
+  'aʊ': 'ow في now: آو.',
+  'eɪ': 'a في day: إيه.',
+  'oʊ': 'o في go: أو.',
+  'ɔɪ': 'oy في boy: أوي.',
+  'd': 'd: زي د.', 't': 't: زي ت، من غير نفس زيادة.', 'k': 'k: زي ك.',
+  'g': 'g: زي ج الجيم القاهرية.',
+  'h': 'h: نفس من الزور زي ه.',
+  'm': 'm: شفايف مقفولة.', 'n': 'n: زي ن.', 'j': 'y في yes: زي ي.',
+  'r': 'r: لسانك يرجع لورا من غير ما يلمس.', 'ʒ ': 'zh'
+};
+const DIACRITICS = new Set(['ː','ʰ','ʲ','ʷ','ʼ','˞','ˠ','ˤ','̃','̚','̥','̩','̪','̴','̺','͡','‿']);
+const clean = toks => toks.filter(t => !DIACRITICS.has(t) && t !== '▁');
+
+
+/* ---------- raw 16k capture (no lossy codec, no mic processing) ---------- */
+let STOPCAP = null;
+function recordRaw(seconds){
+  seconds = seconds || 10;
+  return new Promise(async (resolve, reject) => {
+    let stream, ctx;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('المتصفح ده مش بيسجل صوت. افتحه من كروم.');
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+      const AC = window.AudioContext || window.webkitAudioContext;
+      try { ctx = new AC({ sampleRate: 16000 }); } catch (e) { ctx = new AC(); }
+      if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
+      const src = ctx.createMediaStreamSource(stream);
+      const proc = ctx.createScriptProcessor(4096, 1, 1);
+      const mute = ctx.createGain(); mute.gain.value = 0;
+      const chunks = []; let n = 0, done = false;
+      const finish = async () => {
+        if (done) return; done = true;
+        try { proc.disconnect(); } catch (e) {}
+        try { src.disconnect(); } catch (e) {}
+        stream.getTracks().forEach(t => t.stop());
+        const rate = ctx.sampleRate;
+        try { ctx.close(); } catch (e) {}
+        const len = chunks.reduce((a, c) => a + c.length, 0);
+        const all = new Float32Array(len); let o = 0;
+        chunks.forEach(c => { all.set(c, o); o += c.length; });
+        try { resolve(await wavBlob(all, rate)); } catch (e) { reject(e); }
+      };
+      STOPCAP = finish;
+      proc.onaudioprocess = e => {
+        const d = e.inputBuffer.getChannelData(0);
+        chunks.push(new Float32Array(d)); n += d.length;
+        if (n >= ctx.sampleRate * seconds) finish();
+      };
+      src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+      setTimeout(finish, seconds * 1000 + 2000);
+    } catch (e) {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      reject(e);
+    }
+  });
+}
+async function wavBlob(samples, rate){
+  let s16 = samples;
+  if (rate !== 16000) {
+    const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(samples.length * 16000 / rate)), 16000);
+    const buf = off.createBuffer(1, samples.length, rate);
+    buf.copyToChannel(samples, 0);
+    const bs = off.createBufferSource(); bs.buffer = buf; bs.connect(off.destination); bs.start();
+    s16 = (await off.startRendering()).getChannelData(0);
+  }
+  if (!s16.some(v => Math.abs(v) >= 0.0003)) throw new Error('مفيش صوت واضح. قرب من المايك وجرب تاني.');
+  const n = Math.min(s16.length, 16000 * 9.9);
+  const ab = new ArrayBuffer(44 + n * 2), dv = new DataView(ab);
+  const ws = (o, v) => { for (let i = 0; i < 4; i++) dv.setUint8(o + i, v.charCodeAt(i)); };
+  ws(0,'RIFF'); dv.setUint32(4, 36 + n * 2, true); ws(8,'WAVE'); ws(12,'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true);
+  dv.setUint16(34, 16, true); ws(36,'data'); dv.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, s16[i])); dv.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  return new Blob([ab], { type: 'audio/wav' });
+}
+
+async function speechStats(blob){
+  try {
+    const ctx = new OfflineAudioContext(1, 1, 16000);
+    const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+    const d = buf.getChannelData(0);
+    const fr = 320; const rms = [];
+    for (let i = 0; i + fr <= d.length; i += fr) { let a = 0; for (let j = 0; j < fr; j++) a += d[i + j] * d[i + j]; rms.push(Math.sqrt(a / fr)); }
+    const peak = Math.max(...rms, 0.0001);
+    const thr = Math.max(0.012, peak * 0.18);
+    let speech = 0, pauses = 0, run = 0;
+    rms.forEach(v => { if (v > thr) { speech += 0.02; if (run >= 0.3) pauses++; run = 0; } else run += 0.02; });
+    return { dur: d.length / 16000, speech, pauses };
+  } catch (e) { return { dur: 0, speech: 0, pauses: 0 }; }
+}
+
+
+/* ---------- correct-pronunciation audio (pre-generated sprite + speech fallback) ---------- */
+let AC = null, VOICEBUF = null, VOICELOAD = null, PLAYING = null;
+function audioCtx(){
+  if (!AC) { const C = window.AudioContext || window.webkitAudioContext; AC = new C(); }
+  if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+  return AC;
+}
+function loadVoice(){
+  if (VOICEBUF) return Promise.resolve(VOICEBUF);
+  if (VOICELOAD) return VOICELOAD;
+  VOICELOAD = fetch(VOICE.src).then(r => r.arrayBuffer()).then(b => audioCtx().decodeAudioData(b))
+    .then(buf => { VOICEBUF = buf; return buf; })
+    .catch(e => { VOICELOAD = null; throw e; });
+  return VOICELOAD;
+}
+function stopVoice(){
+  if (PLAYING) { try { PLAYING.stop(); } catch (e) {} PLAYING = null; }
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+}
+async function playText(text, slow){
+  const key = text + '|' + (slow ? 's' : 'n');
+  stopVoice();
+  try {
+    const buf = await loadVoice();
+    const seg = VOICE.clips[key];
+    if (!seg) return speakFallback(text, slow);
+    const ctx = audioCtx();
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.connect(ctx.destination);
+    src.start(0, seg[0], seg[1]);
+    PLAYING = src;
+    src.onended = () => { if (PLAYING === src) PLAYING = null; };
+  } catch (e) { speakFallback(text, slow); }
+}
+function speakFallback(text, slow){
+  try {
+    if (!('speechSynthesis' in window)) return toast('الصوت مش متاح على الجهاز ده');
+    const u = new SpeechSynthesisUtterance(text);
+    const vs = (speechSynthesis.getVoices() || []).filter(v => /^en/i.test(v.lang || ''));
+    const pick = vs.find(v => /google|natural|samantha|microsoft|english/i.test(v.name || '')) || vs[0];
+    if (pick) { u.voice = pick; u.lang = pick.lang; } else { u.lang = 'en-US'; }
+    u.rate = slow ? 0.62 : 0.95;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) { toast('الصوت مش متاح'); }
+}
+let TOASTT = null;
+function toast(msg){
+  let el = document.getElementById('toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(TOASTT); TOASTT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+function hearRow(text){
+  return `<div class="hear">
+    <button class="hear-btn" data-hear="${esc(text)}" data-slow="0">${ic('play')}<span>اسمع الصح</span></button>
+    <button class="hear-btn alt" data-hear="${esc(text)}" data-slow="1">${ic('play')}<span>بالراحة</span></button>
+  </div>`;
+}
+window.__voice = () => ({ dur: VOICEBUF && VOICEBUF.duration, clips: Object.keys(VOICE.clips).length, ctx: AC && AC.state });
+
+/* ---------- items ---------- */
+function prep(o){
+  const tokens = o.ipa.trim().split(/\s+/).filter(Boolean);
+  const words = o.w || [];
+  const bounds = []; let acc = 0;
+  words.forEach(x => { bounds.push([acc, acc + x.n]); acc += x.n; });
+  return { en: o.en, tokens, words, bounds, total: tokens.length, vocab: o.vocab || [], drill: o.drill || null, kind: o.kind || 'read' };
+}
+function wordIndex(bounds, idx){ for (let i=0;i<bounds.length;i++) if (idx>=bounds[i][0] && idx<bounds[i][1]) return i; return -1; }
+
+function score(item, cmp){
+  const acc = Math.max(0, 1 - cmp.editDistance / Math.max(1, item.total));
+  const stats = item.words.map(() => ({ ok: 0, n: 0 }));
+  cmp.alignment.forEach(a => {
+    if (a.expectedIndex == null) return;
+    const i = wordIndex(item.bounds, a.expectedIndex);
+    if (i < 0) return;
+    stats[i].n++; if (a.kind === 'match') stats[i].ok++;
+  });
+  const words = item.words.map((x,i) => ({ t: x.t, pct: stats[i].n ? stats[i].ok / stats[i].n : 0 }));
+  const probs = [];
+  cmp.alignment.forEach(a => {
+    if (a.kind === 'match') return;
+    const i = a.expectedIndex != null ? wordIndex(item.bounds, a.expectedIndex) : -1;
+    probs.push({ kind: a.kind, expected: a.expected, observed: a.observed, word: i >= 0 ? item.words[i].t : '' });
+  });
+  return { acc, words, probs };
+}
+
+/* ---------- phoneme stats ---------- */
+function logPhonemes(item, cmp){
+  cmp.alignment.forEach(a => {
+    if (a.expectedIndex == null || !a.expected) return;
+    const k = a.expected;
+    S.phon[k] = S.phon[k] || { ok: 0, n: 0 };
+    S.phon[k].n++; if (a.kind === 'match') S.phon[k].ok++;
+  });
+}
+function weakest(n){
+  const rows = Object.entries(S.phon).filter(([,v]) => v.n >= 6)
+    .map(([k,v]) => ({ k, pct: v.ok / v.n, n: v.n }))
+    .sort((a,b) => a.pct - b.pct);
+  return rows.slice(0, n);
+}
+function defaultDrills(){
+  return ['p_b','th','v_f'];
+}
+
+/* ---------- session ---------- */
+let SES = null;
+function pickSession(){
+  const weak = weakest(3).map(x => x.k);
+  let ids = [];
+  if (weak.length) {
+    DATA.drills.forEach(d => { if (d.sounds.some(s => weak.includes(s))) ids.push(d.id); });
+  }
+  const fallback = defaultDrills();
+  ids = [...new Set([...ids, ...fallback])].slice(0, 2);
+  const steps = [];
+  const perDrill = (S.minutes || 45) <= 20 ? 3 : (S.minutes || 45) <= 45 ? 4 : 5;
+  const nSent = (S.minutes || 45) <= 20 ? 2 : 3;
+  ids.forEach(id => {
+    const d = DATA.drills.find(x => x.id === id) || DATA.drills[0];
+    const items = d.items.slice(0, perDrill);
+    items.forEach(it => steps.push({ type: 'drill', drill: d, item: prep({ ...it, drill: d }) }));
+  });
+  const si = S.sessions.length % DATA.sentences.length;
+  for (let k = 0; k < nSent; k++) {
+    const s = DATA.sentences[(si + k) % DATA.sentences.length];
+    steps.push({ type: 'sentence', item: prep({ ...s, kind: 'sentence' }) });
+  }
+  const fp = DATA.freePrompts[S.sessions.length % DATA.freePrompts.length];
+  steps.push({ type: 'free', prompt: fp });
+  return { steps, i: 0, results: [], vocab: [] };
+}
+
+/* ---------- render helpers ---------- */
+function header(level){
+  const lv = level || S.level;
+  return `<header class="top"><div class="wrap"><div class="brand">مِعيار <small>English · تدريب صوتيات</small></div>
+    <div class="badge" id="hdrLevel">${lv ? 'مستواك: ' + esc(lv) : 'لسه متقاس'}${S.goal ? ' · هدفك ' + esc(S.goal) : ''}</div></div></header>`;
+}
+function tabs(active){
+  const t = [['home','الجلسة','home'],['conv','محادثة','mic'],['train','تدريب حر','target'],['prog','تقدمي','chart'],['plan','الخطة','map']];
+  return `<nav class="tabs">${t.map(([id,label,icon]) =>
+    `<button data-nav="${id}" class="${active===id?'on':''}"><span class="ic">${ic(icon)}</span>${label}</button>`).join('')}</nav>`;
+}
+function streak(){
+  const days = new Set(S.days); let n = 0; const d = new Date();
+  for (;;) {
+    const k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if (days.has(k)) { n++; d.setDate(d.getDate() - 1); } else break;
+  }
+  return n;
+}
+function avgAcc(){ if (!S.sessions.length) return 0; const last = S.sessions.slice(-5); return last.reduce((a,s) => a + s.acc, 0) / last.length; }
+
+let INSTALL = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); INSTALL = e;
+  const c = document.getElementById('installCard'); if (c) c.classList.remove('hidden');
+});
+
+const LEVELS = ['A1','A2','B1','B1+','B2','B2+','C1','C2'];
+const levelIndex = l => Math.max(0, LEVELS.indexOf(l));
+function planMath(){
+  const from = S.level ? levelIndex(S.level) : 2;
+  const to = S.goal ? levelIndex(S.goal) : 3.5;
+  const steps = Math.max(0.5, (to - from));
+  const hMin = Math.round(steps * 100), hMax = Math.round(steps * 140);
+  const mins = S.minutes || 45;
+  const monthsMin = Math.max(1, Math.round(hMin * 60 / mins / 30));
+  const monthsMax = Math.max(1, Math.round(hMax * 60 / mins / 30));
+  const gap = to - from;
+  const verdict = gap <= 0 ? 'انت عند هدفك بالفعل — الهدف اللي بعده يبقى التحدي.' :
+    gap <= 1 ? 'طريق قريب وواقعي لو التزمت يوميًا.' :
+    gap <= 2 ? 'طريق متوسط: محتاج التزام يومي ثابت، مش جلسات متقطعة.' :
+    'المسافة كبيرة. مش مستحيل، بس ده مشروع شهور بانتظام — والأفضل تقسيمه أهداف صغيرة.';
+  return { from, to, hMin, hMax, monthsMin, monthsMax, mins, gap, verdict };
+}
+
+let OB = null;
+function viewOnboard(){
+  OB = OB || { level: S.level || null, goal: S.goal || 'B2', minutes: S.minutes || 45 };
+  const lv = l => LEVELS.slice(0,6).map(x => `<button class="chip ${OB.level===x?'on':''}" data-ob-level="${x}">${x}</button>`).join('');
+  const goals = ['A2','B1','B2','B2+','C1','C2'].map(x => `<button class="chip ${OB.goal===x?'on':''}" data-ob-goal="${x}">${x}</button>`).join('');
+  const mins = [20,30,45,60,90].map(m => `<button class="chip ${OB.minutes===m?'on':''}" data-ob-min="${m}">${m} دقيقة</button>`).join('');
+  appEl().innerHTML = `<div class="card">
+    <h2>قبل ما نبدأ</h2>
+    <p class="muted">ثلاث إجابات بس، والبرنامج يتبني عليهم. تقدر تغيّرهم في أي وقت من «الخطة».</p>
+    <p class="muted" style="margin-top:16px"><b>١. انت دلوقتي فين؟</b></p>
+    <div class="chips">${lv()}<button class="chip ${OB.level===null?'on':''}" data-ob-level="">مش عارف — قيّم لي</button></div>
+    <p class="muted" style="margin-top:16px"><b>٢. عايز توصل لإيه؟</b></p>
+    <div class="chips">${goals}</div>
+    <p class="muted" style="margin-top:16px"><b>٣. كام دقيقة في اليوم تقدر تدي؟</b></p>
+    <div class="chips">${mins}</div>
+    <button class="btn" data-act="ob-done" style="margin-top:20px">يلا نبدأ</button>
+  </div>`;
+  document.querySelectorAll('[data-ob-level],[data-ob-goal],[data-ob-min]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.obLevel !== undefined) OB.level = b.dataset.obLevel || null;
+    if (b.dataset.obGoal) OB.goal = b.dataset.obGoal;
+    if (b.dataset.obMin) OB.minutes = +b.dataset.obMin;
+    viewOnboard();
+  }));
+  q('[data-act=ob-done]').addEventListener('click', () => {
+    S.goal = OB.goal; S.minutes = OB.minutes; S.onboarded = true;
+    if (OB.level) S.level = OB.level;
+    save(); OB = null;
+    if (!S.level) { go('assess'); } else { go('home'); }
+  });
+}
+
+/* ---------- views ---------- */
+function viewHome(){
+  const done = S.days.includes(todayKey());
+  const w = weakest(3);
+  const st = streak();
+  appEl().innerHTML = `
+  <div class="card">
+    <h2>${done ? 'جلسة النهاردة خلصت ✅' : 'جلسة النهاردة'}</h2>
+    <p class="muted">${done ? 'لو عايز جلسة زيادة، ابدأ واحدة تانية. الزيادة بتحسب.' : `أصوات + جُمل + كلام حر · حوالي ${S.minutes || 45} دقيقة · هدفك ${esc(S.goal || 'B2')}. مفيش حاجة تختارها — بس دوس ابدأ.`}</p>
+    <div class="stat"><div><b>${st}</b><span>يوم متواصل</span></div><div><b>${S.sessions.length}</b><span>جلسة</span></div><div><b>${Math.round(avgAcc()*100)}%</b><span>متوسط آخر ٥</span></div></div>
+    <button class="btn" data-act="start">${done ? 'جلسة زيادة' : 'ابدأ جلسة النهاردة'}</button>
+    ${w.length ? `<p class="muted">أضعف أصواتك دلوقتي: ${w.map(x => `<span class="pill bad">${esc(x.k)} ${Math.round(x.pct*100)}%</span>`).join(' ')}</p>` : '<p class="muted">أول جلسة ليك. بعدها هعرف أضعف أصواتك وأبني عليها.</p>'}
+  </div>
+  <div class="card">
+    <h2>محادثة حقيقية</h2>
+    <p class="muted">هو بيتكلم وانت ترد بصوتك. عميل على التليفون، مقابلة شغل، وكلام مع زميل.</p>
+    <button class="btn alt" data-nav="conv">ابدأ محادثة</button>
+    <button class="btn ghost sm" data-nav="assess">${S.level ? 'أعد التقييم (' + esc(S.level) + ')' : 'اعمل تقييم المستوى'}</button>
+  </div>
+  <div class="card hidden" id="installCard">
+    <h2>ثبّته على شاشة تلفونك</h2>
+    <p class="muted">أيقونة زي أي أبلكيشن، بتفتح على طول من غير متصفح. مش من المتجر ومش ملف تنزيل.</p>
+    <button class="btn alt" data-act="install">ثبّت مِعيار</button>
+  </div>
+  <div class="card">
+    <h2>أول مرة؟</h2>
+    <p class="muted">أول تحليل بيحمّل موديل الصوت (~٧٠ ميجا). خليه على الواي فاي أول مرة. بعد كده بيتخزن على الموبايل ومش بيتنزّل تاني.</p>
+    <p class="muted">لازم تسمح للمتصفح بالمايك. الصوت بيتحلل جوه الموبايل ومش بيتبعت لأي حتة.</p>
+  </div>`;
+}
+
+function viewTrain(){
+  appEl().innerHTML = `<div class="card"><h2>تدريب حر</h2><p class="muted">اختار الصوت اللي بيكسرك واشتغل عليه لوحده.</p>
+  ${DATA.drills.map(d => `<button class="btn ghost" style="text-align:right" data-drill="${d.id}">
+     <b style="direction:ltr;display:block">${esc(d.title)}</b>
+     <span class="muted" style="font-weight:400">${esc(d.why)}</span></button>`).join('')}
+  </div>`;
+}
+
+function backup(){
+  try {
+    const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'miyar-' + todayKey() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) {}
+}
+function restoreFile(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d || !Array.isArray(d.sessions) || !Array.isArray(d.days)) throw new Error('bad');
+      S = Object.assign(blankState(), d);
+      save(); go('prog');
+    } catch (e) { alert('الملف ده مش نسخة صالحة من مِعيار.'); }
+  };
+  rd.readAsText(file);
+}
+
+function viewProg(){
+  const last = S.sessions.slice(-14);
+  const max = Math.max(0.01, ...last.map(s => s.acc));
+  const w = weakest(6);
+  appEl().innerHTML = `<div class="card">
+    <h2>تقدمك</h2>
+    <p class="muted">كل عمود = جلسة. الطول = دقة النطق فيها.</p>
+    <div class="bars">${(last.length ? last.map(s => `<div style="height:${Math.max(6, Math.round(s.acc/max*100))}%" title="${Math.round(s.acc*100)}%"></div>`) : ['<div class="none"></div>','<div class="none"></div>','<div class="none"></div>','<div class="none"></div>','<div class="none"></div>']).join('')}</div>
+    <div class="stat"><div><b>${S.sessions.length}</b><span>جلسة</span></div><div><b>${streak()}</b><span>يوم متواصل</span></div><div><b>${S.vocab.length}</b><span>كلمة اتعلمتها</span></div></div>
+  </div>
+  <div class="card"><h2>أصوات محتاجة شغل</h2>
+    ${w.length ? w.map(x => `<div class="voc"><b>/${esc(x.k)}/</b><span>${Math.round(x.pct*100)}% صح (${x.n} محاولة)</span></div>`).join('') : '<p class="muted">لسه مفيش بيانات كفاية. خلّص جلسة أو اتنين.</p>'}
+    <p class="muted" style="margin-top:10px">${w.length ? esc(TIPS[w[0].k] || '') : ''}</p>
+  </div>
+  <div class="card"><h2>نسخة احتياطية</h2>
+    <p class="muted">تقدمك محفوظ على الجهاز ده لوحده. احفظ نسخة وانقلها للتلفون التاني أو الكمبيوتر.</p>
+    <button class="btn alt sm" data-act="backup">احفظ نسخة</button>
+    <button class="btn ghost sm" data-act="import">استرجع نسخة</button>
+    <input type="file" id="impFile" accept="application/json,.json" class="hidden">
+  </div>
+  <div class="card"><h2>كلمات من جلساتك</h2>
+    ${S.vocab.length ? S.vocab.slice(-30).reverse().map(v => `<div class="voc"><b>${esc(v.w)}</b><span>${esc(v.ar)}</span></div>`).join('') : '<p class="muted">الكلمات بتتجمع من الجلسات اللي بتعملها، مش من قائمة جاهزة.</p>'}
+  </div>`;
+}
+
+function viewPlan(){
+  const m = planMath();
+  appEl().innerHTML = `<div class="card">
+    <h2>هدفك: ${esc(S.goal || 'B2')}</h2>
+    <p class="muted">انت دلوقتي ${S.level ? esc(S.level) : 'لسه متقاس (خد التقييم عشان الأرقام تبقى ليك)'} · ${m.mins} دقيقة في اليوم.</p>
+    <p>المسافة الحقيقية: <b>${m.hMin}–${m.hMax} ساعة</b> تدريب موجّه.</p>
+    <div class="stat"><div><b>${m.monthsMin}</b><span>شهر لو ${m.mins} دقيقة/يوم</span></div><div><b>${Math.max(1, Math.round(m.hMin*60/90/30))}</b><span>شهر لو ٩٠ دقيقة/يوم</span></div></div>
+    <p class="muted">${esc(m.verdict)}</p>
+    <p class="muted">مفيش طريق يوصل الهدف في شهر. اللي بيوصل أسرع بيوصل بساعات كلام حقيقية مع تصحيح فوري — وده اللي الجلسة بتعمله.</p>
+    <button class="btn alt" data-nav="onboard">غيّر الهدف أو الدقايق</button>
+  </div>
+  <div class="card"><h2>اليومي (مفيش تفكير)</h2>
+    <ol class="steps">
+      <li><b>جلسة مِعيار</b> ${m.mins} دقيقة — أصوات + جُمل + كلام حر. هي اللي بتفتح كل يوم.</li>
+      <li><b>١٠ دقايق استماع</b> لحاجة انت بتحبها بالإنجليزي، وانت بتقرا الكلام مكتوب.</li>
+      <li><b>٥ دقايق كتابة</b>: ٣ جُمل عن يومك، وبعدها اقرأهم بصوت عالي وسجّلهم.</li>
+      <li><b>١٠ دقايق كلام في الشغل</b>: كل مرة تتكلم مع عميل بالإنجليزي، سجل كلمة وقفتك، واكتبها هنا.</li>
+    </ol>
+    <p class="muted">لو يومك زحمة، الجلسة لوحدها تكفي ومتحسبش يوم فايت.</p>
+  </div>
+  <div class="card"><h2>كل ٤ أسابيع</h2>
+    <ol class="steps">
+      <li>اعمل التقييم تاني (١٥ دقيقة) وشوف الرقم اتحرك.</li>
+      <li>راجع أضعف ٣ أصوات في «تقدمي».</li>
+      <li>اسمع تسجيل قديم وتسجيل جديد ورا بعض — ده اللي بيبني الثقة مش الكلام المعسول.</li>
+    </ol>
+  </div>
+  <div class="card"><h2>اللي بيفرق فعلاً</h2>
+    <p>• الكلام بصوت عالي كل يوم أهم من أي كورس.<br>
+    • التسجيل والاستماع لنفسك أسرع طريقة تصلح النطق.<br>
+    • الشغل بتاعك (كونتكت سنتر) أقوى معمل تدريب عندك — استخدمه.<br>
+    • متحفظش كلمات من غير جملة. الكلمة لوحدها بتنسى.</p>
+  </div>`;
+}
+
+/* ---------- session rendering ---------- */
+function viewSession(){
+  if (!SES) { go('home'); return; }
+  if (SES.i >= SES.steps.length) return viewSummary();
+  const st = SES.steps[SES.i];
+  const pct = Math.round(SES.i / SES.steps.length * 100);
+  let body = '';
+  if (st.type === 'drill') {
+    const d = st.drill;
+    body = `<p class="muted">${esc(d.title)} · ${esc(d.why)}</p>
+      <div class="tip"><b>طريقة النطق:</b> ${esc(d.tip)}</div>
+      <div class="big">${esc(st.item.en)}</div>
+      ${hearRow(st.item.en)}
+      <div class="ipa" id="ipaBox">/${st.item.tokens.join(' ')}/</div>`;
+  } else if (st.type === 'sentence') {
+    body = `<p class="muted">اقرا الجملة بصوت طبيعي، مش كلمة كلمة.</p>
+      <div class="big" style="font-size:19px">${esc(st.item.en)}</div>
+      ${hearRow(st.item.en)}
+      ${st.item.vocab.length ? `<div style="margin:8px 0">${st.item.vocab.map(v => `<span class="pill">${esc(v.w)} = ${esc(v.ar)}</span>`).join('')}</div>` : ''}`;
+  } else {
+    body = `<p class="muted">كلام حر. ١٠ ثواني. متقلقش من الغلط — ده اللي بنتعلم منه.</p>
+      <div class="big" style="font-size:19px">${esc(st.prompt.en)}</div>
+      ${hearRow(st.prompt.en)}
+      <p class="muted center">${esc(st.prompt.ar)}</p>`;
+  }
+  appEl().innerHTML = `
+  <div class="prog"><i style="width:${pct}%"></i></div>
+  <div class="card">
+    <p class="muted" style="margin:0">خطوة ${SES.i+1} من ${SES.steps.length}</p>
+    ${body}
+    <div class="rec" id="recBtn" role="button" aria-label="سجّل">${ic('mic')}</div>
+    <p id="status" class="center muted" style="min-height:22px"></p>
+    <div id="result"></div>
+    <button class="btn alt hidden" id="nextBtn" data-act="next">التالي</button>
+    <button class="btn ghost" data-act="quit" style="font-size:14px;padding:9px">إيقاف الجلسة</button>
+  </div>`;
+  wireRecorder(st);
+}
+
+function wireRecorder(st){
+  const btn = q('#recBtn'), status = q('#status'), out = q('#result'), next = q('#nextBtn');
+  let busy = false;
+  btn.addEventListener('click', async () => {
+    if (STOPCAP) { STOPCAP(); return; }
+    if (busy) return;
+    busy = true; stopVoice();
+    btn.classList.add('on');
+    status.innerHTML = 'بيسمع… اتكلم دلوقتي. هيسجل ١٠ ثواني.';
+    try {
+      const blob = await recordRaw(10);
+      btn.classList.remove('on');
+      status.innerHTML = '<span class="spin"></span>بيحلل الصوت… (أول مرة بينزّل الموديل ٧٠ ميجا، استنى على الواي فاي)';
+      const expected = st.type === 'free' ? [] : st.item.tokens;
+      const r = await assessPronunciation(blob, expected);
+      if (st.type === 'free') return freeResult(st, r, blob, out, status, next);
+      const obs = clean(r.observed);
+      const cmp = compare(st.item.tokens, obs);
+      const sc = score(st.item, cmp);
+      logPhonemes(st.item, cmp);
+      if (st.type === 'drill' && st.drill) (st.drill.vocab || []).forEach(v => addVocab(v));
+      if (st.item.vocab) st.item.vocab.forEach(v => addVocab(v));
+      SES.results.push(sc.acc);
+      renderScore(st, sc, obs, out, status, next, blob);
+    } catch (e) {
+      status.textContent = 'مشكلة: ' + (e && e.message ? e.message : 'حاول تاني');
+      btn.classList.remove('on');
+    } finally { busy = false; STOPCAP = null; }
+  });
+}
+
+function selfAudio(blob){
+  try {
+    const u = URL.createObjectURL(blob);
+    return `<div class="selfaudio"><span class="muted">اسمع نفسك:</span><audio controls preload="metadata" src="${u}"></audio></div>`;
+  } catch (e) { return ''; }
+}
+
+function addVocab(v){
+  if (!v || !v.w) return;
+  if (S.vocab.some(x => x.w === v.w)) return;
+  S.vocab.push({ w: v.w, ar: v.ar, d: todayKey() });
+  save();
+}
+
+function renderScore(st, sc, obs, out, status, next, blob){
+  const p = Math.round(sc.acc * 100);
+  const verdict = p >= 88 ? 'زي الفل — الصوت طلع صح' : p >= 72 ? 'قريب جدًا. محتاج ضبطة واحدة' : 'لسه. اسمع الفرق وجرب تاني';
+  const problems = sc.probs.filter(x => x.expected && x.expected !== x.observed).slice(0, 3);
+  status.textContent = '';
+  out.innerHTML = `
+    <div class="score">${p}<small>%</small></div>
+    <p class="center" style="margin:2px 0 10px">${esc(verdict)}</p>
+    <div class="center">${sc.words.map(w => `<span class="word ${w.pct >= .85 ? 'g' : w.pct >= .6 ? 'a' : 'r'}">${esc(w.t)}</span>`).join('')}</div>
+    <p class="muted" style="margin-top:10px">اللي الموديل سمعه:</p>
+    <div class="ipa">/${esc(obs.join(' '))}/</div>
+    ${hearRow(st.item.en)}
+    ${selfAudio(blob)}
+    ${problems.length ? `<div class="tip"><b>الفرق:</b><br>${problems.map(x => `في <b>${esc(x.word)}</b>: المفروض /${esc(x.expected)}/ — سمعتها /${esc(x.observed || '—')}/<br><span class="muted">${esc(TIPS[x.expected] || '')}</span>`).join('<br><br>')}</div>` : ''}
+    ${p < 88 ? `<button class="btn alt" data-act="retry">جرّب تاني</button>` : ''}`;
+  next.classList.remove('hidden');
+  next.textContent = p >= 88 ? 'التالي' : 'التالي (وهنرجعله)';
+  q('#recBtn').style.display = 'none';
+  if (p < 88) {
+    const rb = q('[data-act=retry]');
+    rb.addEventListener('click', () => { viewSession(); });
+  }
+}
+
+async function freeResult(st, r, blob, out, status, next){
+  const obs = clean(r.observed);
+  const n = obs.length;
+  status.textContent = '';
+  const ss = await speechStats(blob);
+  const secs = Math.max(1.2, ss.speech);
+  const rate = (n / secs).toFixed(1);
+  const w = weakest(3).map(x => x.k);
+  const hit = obs.filter(t => w.includes(t));
+  out.innerHTML = `
+    <p class="muted">ده اللي الموديل سمعه منك (مش تصحيح، بس اللي طلع):</p>
+    <div class="ipa">/${esc(obs.join(' '))}/</div>
+    ${hearRow(st.item.en)}
+    ${selfAudio(blob)}
+    <div class="stat"><div><b>${n}</b><span>صوت اتكلمت</span></div><div><b>${rate}</b><span>صوت/ثانية كلام</span></div><div><b>${ss.pauses}</b><span>وقفة</span></div></div>
+    <p class="muted">المتحدث الأصلي بيطلع ١٣–١٥ صوت في الثانية. لو رقمك تحت ٩، المشكلة في الطلاقة مش في النطق بس — والوقفات الكتير أول حاجة تتصلح.</p>
+    ${hit.length ? `<div class="tip"><b>أصوات ضعيفة عندك ظهرت في كلامك:</b> ${[...new Set(hit)].map(x => '/'+esc(x)+'/').join(' ')}</div>` : ''}`;
+  next.classList.remove('hidden');
+  q('#recBtn').style.display = 'none';
+  SES.results.push(n ? 0.62 : 0.4);
+}
+
+function viewSummary(){
+  const acc = SES.results.length ? SES.results.reduce((a,b) => a+b, 0) / SES.results.length : 0;
+  const key = todayKey();
+  if (!S.days.includes(key)) S.days.push(key);
+  S.sessions.push({ d: key, acc, n: SES.results.length, t: Date.now() });
+  save();
+  const w = weakest(3);
+  const p = Math.round(acc * 100);
+  SES = null;
+  appEl().innerHTML = `<div class="card center">
+    <h2>الجلسة خلصت</h2>
+    <div class="score">${p}<small>%</small></div>
+    <p class="muted">متوسط دقة النطق في الجلسة. اتسجلت في تقدمك.</p>
+    <div class="stat"><div><b>${streak()}</b><span>يوم متواصل</span></div><div><b>${S.sessions.length}</b><span>جلسة</span></div></div>
+    ${w.length ? `<p class="muted">شغلك الجاي: ${w.map(x => `<span class="pill bad">${esc(x.k)}</span>`).join(' ')}</p>` : ''}
+    <button class="btn" data-nav="prog">شوف تقدمك</button>
+    <button class="btn ghost" data-act="start">جلسة تانية</button>
+  </div>`;
+}
+
+
+/* ---------- live conversation (scenario engine, no API key) ---------- */
+let CONV = null, RECOG = null, LISTENING = false;
+function convList(){
+  const key = getKey();
+  appEl().innerHTML = `<div class="card">
+    <h2>محادثة حرة</h2>
+    <p class="muted">${key ? 'كلام في أي موضوع، بمفتاح جوجل بتاعك. الموديل هو اللي بيرد، مش سيناريو.' : 'كلام مفتوح في أي موضوع — محتاج مفتاح Google AI Studio مجاني (بدون كارت) تحطه مرة واحدة على جهازك.'}</p>
+    <button class="btn" data-act="${key ? 'open-conv' : 'to-settings'}">${key ? 'ابدأ محادثة حرة' : 'حط مفتاحك (مجاني)'}</button>
+    <button class="btn ghost sm" data-nav="settings">إعدادات المفتاح</button>
+  </div>
+  <div class="card">
+    <h2>محادثات بالسيناريو (من غير مفتاح)</h2>
+    <p class="muted">هو بيتكلم، انت تسمع وترد بصوتك. مفيش نص مكتوب قدامك في الأول — اسمع الأول، ولو احتجت اضغط «مش فاهم».</p>
+    ${DATA.conversations.map(c => `<button class="btn ghost" style="text-align:right" data-conv="${c.id}">
+      <b style="display:block;font-size:16.5px">${esc(c.title)}</b>
+      <span class="muted" style="font-weight:400">${esc(c.ar)}</span></button>`).join('')}
+    <p class="muted" style="margin-top:14px">الفهم هنا بالكلمات المفتاحية مش ذكاء كامل. لو مفتهمكش هيقولك ويعيد، مش هيكمل كأنه فاهم.</p>
+  </div>`;
+}
+function startConv(id){
+  const c = DATA.conversations.find(x => x.id === id);
+  CONV = { c, i: 0, heard: [], turns: 0, done: false, reveal: false };
+  go('conv');
+  setTimeout(() => { const n = CONV && CONV.c.nodes[0]; if (n) playText(n.say, false); }, 350);
+}
+function convEnd(){
+  const c = CONV.c;
+  const said = CONV.heard.filter(Boolean);
+  appEl().innerHTML = `<div class="card center">
+    <h2>خلصت المحادثة</h2>
+    <div class="score">${CONV.turns}<small> رد</small></div>
+    <p class="muted">عدد الردود اللي عدت فيها. المحادثة دي ${c.nodes.length - 1} رد.</p>
+    <button class="btn" data-conv="${c.id}">جرّبها تاني</button>
+    <button class="btn ghost" data-nav="conv">محادثة تانية</button>
+  </div>
+  <div class="card"><h2>اللي قلته</h2>
+    ${said.length ? said.map(t => `<div class="voc"><b style="direction:ltr;text-align:left">${esc(t)}</b></div>`).join('') : '<p class="muted">مفيش ردود مسجلة.</p>'}
+    <p class="muted">اقرا اللي قلته بصوت عالي تاني، وقارنه بالجمل اللي سمعتها. ده اللي بيثبّت.</p>
+  </div>`;
+  CONV = null;
+}
+function viewConv(){
+  if (!CONV) return convList();
+  const c = CONV.c;
+  if (CONV.i < 0 || CONV.i >= c.nodes.length) return convEnd();
+  const n = c.nodes[CONV.i];
+  appEl().innerHTML = `<div class="prog"><i style="width:${Math.round(CONV.i / Math.max(1, c.nodes.length) * 100)}%"></i></div>
+  <div class="card">
+    <p class="muted" style="margin:0">${esc(c.title)} · رد ${CONV.i + 1} من ${c.nodes.length}</p>
+    <div class="hear">
+      <button class="hear-btn" data-say="${esc(n.say)}" data-slow="0">${ic('play')}<span>اسمع تاني</span></button>
+      <button class="hear-btn alt" data-say="${esc(n.say)}" data-slow="1">${ic('play')}<span>بالراحة</span></button>
+    </div>
+    <div class="center"><button class="btn ghost sm" data-act="reveal">${CONV.reveal ? 'اخفي الكلام' : 'مش فاهم؟'}</button></div>
+    ${CONV.reveal ? `<p class="big" style="font-size:17px;direction:ltr">${esc(n.say)}</p>${n.hint ? `<p class="muted center">${esc(n.hint)}</p>` : ''}` : ''}
+    <div class="rec ${LISTENING ? 'on' : ''}" id="micBtn" role="button" aria-label="اتكلم">${ic('mic')}</div>
+    <p id="status" class="center muted" style="min-height:22px">${LISTENING ? 'بيسمعك… اتكلم' : 'دوس المايك ورد'}</p>
+    <div id="heard"></div>
+    <details style="margin-top:10px"><summary class="muted">المايك مش شغال؟ اكتب ردك</summary>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="typed" class="typein" placeholder="Type your answer in English" autocomplete="off">
+        <button class="btn sm" data-act="send" style="margin:0;min-width:74px">ابعت</button>
+      </div>
+    </details>
+    <button class="btn ghost" data-act="conv-quit" style="font-size:14px;padding:9px;margin-top:14px">إيقاف المحادثة</button>
+  </div>`;
+  q('#micBtn').addEventListener('click', () => listenTurn('scenario'));
+  q('[data-act=reveal]').addEventListener('click', () => { CONV.reveal = !CONV.reveal; go('conv'); });
+  q('[data-act=send]').addEventListener('click', () => { const v = q('#typed').value; if (v.trim()) answer(v.trim()); });
+  q('#typed').addEventListener('keydown', e => { if (e.key === 'Enter') { const v = e.target.value; if (v.trim()) answer(v.trim()); } });
+}
+function listenTurn(ctx){
+  if (LISTENING) { try { RECOG && RECOG.stop(); } catch (e) {} LISTENING = false; return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast('المتصفح ده مش بيدعم التعرف على الكلام — اكتب ردك تحت.');
+  stopVoice();
+  try {
+    RECOG = new SR();
+    RECOG.lang = 'en-US'; RECOG.interimResults = false; RECOG.maxAlternatives = 3; RECOG.continuous = false;
+    LISTENING = true;
+    const st = q('#status'); if (st) st.textContent = 'بيسمعك… اتكلم';
+    q('#micBtn') && q('#micBtn').classList.add('on');
+    let handled = false;
+    RECOG.onresult = e => {
+      const res = e.results[e.results.length - 1];
+      if (!res || (!res.isFinal && e.results.length === 1)) return;
+      if (handled) return;
+      const alts = [];
+      for (let i = 0; i < res.length; i++) alts.push(res[i].transcript);
+      const text = (alts[0] || '').trim();
+      if (!text) return;
+      handled = true;
+      LISTENING = false;
+      if (ctx === 'openconv') openTurn(text);
+      else answer(text);
+    };
+    RECOG.onerror = ev => { LISTENING = false; toast(ev.error === 'not-allowed' ? 'لازم تسمح بالمايك من إعدادات المتصفح' : 'مش سامعك (' + ev.error + ')'); go(ctx === 'openconv' ? 'openconv' : 'conv'); };
+    RECOG.onend = () => { LISTENING = false; };
+    RECOG.start();
+  } catch (e) { LISTENING = false; toast('مش قادر أشغّل المايك — اكتب ردك.'); }
+}
+function answer(raw){
+  LISTENING = false;
+  const text = raw.split('|')[0].trim();
+  const c = CONV.c, n = c.nodes[CONV.i];
+  const t = (' ' + text.toLowerCase() + ' ');
+  const hit = (n.any || []).some(k => t.includes(' ' + k.toLowerCase() + ' ') || t.includes(k.toLowerCase()));
+  CONV.heard.push(text);
+  const heardEl = q('#heard');
+  if (heardEl) {
+    heardEl.innerHTML = `<div class="tip" style="margin-top:12px"><b>سمعتك:</b> <span style="direction:ltr;display:inline-block">${esc(text)}</span></div>`;
+  }
+  if (hit) {
+    CONV.turns++;
+    CONV.i = n.goto;
+    CONV.reveal = false;
+    setTimeout(() => {
+      go('conv');
+      if (CONV && CONV.i >= 0 && CONV.c.nodes[CONV.i]) setTimeout(() => playText(CONV.c.nodes[CONV.i].say, false), 300);
+    }, 900);
+  } else {
+    setTimeout(() => {
+      if (heardEl) heardEl.innerHTML += `<div class="tip" style="background:#fbe9e7;border-color:#e7c0ba"><b>مش فاهمك.</b> ${esc(DATA.convRepair)}</div>`;
+      playText(DATA.convRepair, false);
+      CONV.reveal = true;
+    }, 700);
+  }
+}
+
+
+/* ---------- free conversation with the visitor's own Google AI Studio key ---------- */
+const KEYSTORE = 'miyar.gemini.key', MODELSTORE = 'miyar.gemini.model';
+function getKey(){ try { return localStorage.getItem(KEYSTORE) || ''; } catch (e) { return ''; } }
+function setKey(k){ try { k ? localStorage.setItem(KEYSTORE, k) : localStorage.removeItem(KEYSTORE); } catch (e) {} }
+function maskKey(k){ return k ? k.slice(0, 6) + '…' + k.slice(-4) : ''; }
+
+const MODEL_BAD = /(tts|image|imagen|embedding|embed|veo|live|native-audio|audio-dialog|vision-ocr|aqa|learnlm|gemma)/i;
+const MODEL_GOOD = /^gemini-(\d+(?:\.\d+)?)-(flash|pro)/i;
+function modelScore(n){
+  if (MODEL_BAD.test(n)) return -1;
+  if (!/^gemini-/i.test(n)) return -1;
+  let sc = 0;
+  const m = n.match(/^gemini-(\d+(?:\.\d+)?)-(flash|pro)/i);
+  if (m) {
+    sc += parseFloat(m[1]) * 10;
+    sc += m[2].toLowerCase() === 'flash' ? 5 : 2;
+  } else sc += 1;
+  if (/preview|exp/i.test(n)) sc -= 3;
+  if (/latest/i.test(n)) sc += 1;
+  return sc;
+}
+async function geminiCandidates(key){
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
+  if (!r.ok) {
+    if (r.status === 400 || r.status === 403) throw new Error('badkey');
+    throw new Error('google-' + r.status);
+  }
+  const j = await r.json().catch(() => ({}));
+  const all = (j.models || [])
+    .filter(x => (x.supportedGenerationMethods || []).includes('generateContent'))
+    .map(x => (x.name || '').replace('models/', ''));
+  const chat = all.filter(n => modelScore(n) >= 0).sort((a, b) => modelScore(b) - modelScore(a));
+  return chat;
+}
+async function callModel(model, key, history){
+  const sys = 'You are a warm English conversation partner for an Egyptian Arabic speaker. '
+    + 'Their level is about ' + (S.level || 'B1') + ' and their goal is ' + (S.goal || 'B2') + '. '
+    + 'Speak natural, simple English. Keep every reply to 1-3 short sentences and always end with one question. '
+    + 'Never use Arabic unless they ask. If they make a clear grammar mistake or use a word wrongly, '
+    + 'add one short line at the very end starting with "Fix:" and give the corrected sentence. Do not lecture. '
+    + 'Stay on the topic they choose.';
+  const body = {
+    systemInstruction: { parts: [{ text: sys }] },
+    contents: history.map(m => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] })),
+    generationConfig: { temperature: 0.85, maxOutputTokens: 220 }
+  };
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = (j.error && j.error.message) ? j.error.message : ('HTTP ' + r.status);
+    const e = new Error(msg);
+    e.status = r.status;
+    e.retryable = /not enabled|not found|not supported|multiturn|INVALID_ARGUMENT|does not support|404/i.test(msg);
+    throw e;
+  }
+  const txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [])
+    .map(p => p.text || '').join('').trim();
+  if (!txt) { const e = new Error('empty'); e.retryable = true; throw e; }
+  return txt;
+}
+function arError(e){
+  const m = String((e && e.message) || e || '');
+  if (m === 'badkey' || /API key not valid|API_KEY_INVALID|permission/i.test(m)) return 'المفتاح مش مقبول. راجع إنك نسخته كامل من AI Studio.';
+  if (/quota|RESOURCE_EXHAUSTED|429|exceeded/i.test(m)) return 'المفتاح وصل حده اليومي. جرب بعد شوية، أو حط مفتاح تاني.';
+  if (m === 'nomodel') return 'المفتاح ده مفيهوش موديل محادثة متاح. جرب مفتاح تاني، أو استخدم المحادثات بالسيناريو دلوقتي.';
+  if (/Failed to fetch|NetworkError|network/i.test(m)) return 'مفيش اتصال بجوجل. راجع النت وجرب تاني.';
+  if (/empty/i.test(m)) return 'جوجل مردتش بكلام. جرب تبعت تاني.';
+  return 'حصلت مشكلة في المحادثة. جرب تاني بعد لحظة.';
+}
+async function geminiReply(history){
+  const key = getKey();
+  if (!key) throw new Error('badkey');
+  let cands;
+  try { cands = await geminiCandidates(key); } catch (e) { throw e; }
+  if (!cands.length) throw new Error('nomodel');
+  let last = null;
+  for (const m of cands.slice(0, 3)) {
+    try {
+      const txt = await callModel(m, key, history);
+      try { localStorage.setItem(MODELSTORE, m); } catch (e) {}
+      return txt;
+    } catch (e) {
+      last = e;
+      try { localStorage.removeItem(MODELSTORE); } catch (_) {}
+      if (!e.retryable) throw e;
+    }
+  }
+  throw last || new Error('nomodel');
+}
+let OC = null;
+function openConvStart(){
+  if (!getKey()) { go('settings'); return; }
+  OC = { msgs: [], busy: false };
+  go('openconv');
+  setTimeout(() => sayModel('Hi! I\'m here to talk with you in English. Tell me about your day — what have you been doing?'), 300);
+}
+function sayModel(text){
+  OC.msgs.push({ role: 'model', text });
+  go('openconv');
+  setTimeout(() => speakFallback(text, false), 250);
+}
+function viewOpenConv(){
+  if (!OC) return openConvStart();
+  const key = getKey();
+  appEl().innerHTML = `<div class="prog"><i style="width:100%"></i></div>
+  <div class="card">
+    <p class="muted" style="margin:0 0 6px">محادثة حرة · ${key ? 'مفتاحك متسجل' : 'محتاج مفتاح'} ${OC.busy ? '· بيفكر…' : ''}</p>
+    <div class="chat">
+      ${OC.msgs.map((m, i) => m.role === 'model'
+        ? `<div class="bub bot"><div style="direction:ltr;text-align:left">${esc(m.text)}</div><button class="mini" data-resay="${i}">${ic('play')} اسمع تاني</button></div>`
+        : `<div class="bub me" style="direction:ltr;text-align:right">${esc(m.text)}</div>`).join('')}
+    </div>
+    <div class="rec ${LISTENING ? 'on' : ''}" id="micBtn" role="button" aria-label="اتكلم">${ic('mic')}</div>
+    <p id="status" class="center muted" style="min-height:22px">${LISTENING ? 'بيسمعك… اتكلم' : 'دوس المايك واتكلم في أي موضوع'}</p>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="typed" class="typein" placeholder="أو اكتب بالإنجليزي" autocomplete="off">
+      <button class="btn sm" data-act="oc-send" style="margin:0;min-width:74px">ابعت</button>
+    </div>
+    <button class="btn ghost" data-act="oc-end" style="font-size:14px;padding:9px;margin-top:12px">إيقاف المحادثة</button>
+  </div>`;
+  q('#micBtn').addEventListener('click', () => listenTurn('openconv'));
+  document.querySelectorAll('[data-resay]').forEach(b => b.addEventListener('click', () => speakFallback(OC.msgs[+b.dataset.resay].text, false)));
+  q('[data-act=oc-send]').addEventListener('click', () => { const v = q('#typed').value.trim(); if (v) openTurn(v); });
+  q('#typed').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) openTurn(e.target.value.trim()); });
+  q('[data-act=oc-end]').forEach ? null : null;
+  const eb = q('[data-act=oc-end]'); if (eb) eb.addEventListener('click', () => { OC = null; go('conv'); });
+}
+let LASTUTTER = { text: '', t: 0 };
+async function openTurn(text){
+  if (!OC || OC.busy) return;
+  const norm = String(text || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+  if (!norm) return;
+  const now = Date.now();
+  if (norm === LASTUTTER.text && now - LASTUTTER.t < 12000) return;
+  LASTUTTER = { text: norm, t: now };
+  OC.msgs.push({ role: 'user', text });
+  OC.busy = true; go('openconv');
+  try {
+    const history = OC.msgs.slice(-12);
+    const reply = await geminiReply(history);
+    OC.busy = false;
+    sayModel(reply);
+  } catch (e) {
+    OC.busy = false;
+    go('openconv');
+    toast(arError(e));
+  }
+}
+function viewSettings(){
+  const k = getKey();
+  appEl().innerHTML = `<div class="card">
+    <h2>مفتاح جوجل (اختياري)</h2>
+    <p class="muted">المحادثة الحرة محتاجة مفتاح Google AI Studio بتاعك انت. بيتخزن على الجهاز ده بس، مش بيتبعت لأي حد غير جوجل، ومش موجود في الكود ولا في النسخة الاحتياطية.</p>
+    <p class="muted">المفتاح مجاني ومش محتاج كارت. من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → «Create API key».</p>
+    <input id="keyIn" class="typein" style="width:100%;margin-top:8px" placeholder="AIza..." value="" autocomplete="off" spellcheck="false">
+    <p class="muted" style="margin-top:8px">${k ? 'محفوظ دلوقتي: ' + esc(maskKey(k)) : 'مفيش مفتاح محفوظ.'}</p>
+    <button class="btn" data-act="key-save">احفظ المفتاح</button>
+    <button class="btn ghost" data-act="key-test">جرّب المفتاح</button>
+    ${k ? '<button class="btn ghost" data-act="key-clear">امسح المفتاح</button>' : ''}
+    <p class="muted" style="margin-top:12px">من غير مفتاح، كل حاجة تانية في مِعيار شغالة عادي: الجلسة اليومية، المحادثات بالسيناريو، والتقييم.</p>
+  </div>`;
+  q('[data-act=key-save]').addEventListener('click', () => {
+    const v = (q('#keyIn').value || '').trim();
+    if (!v) return toast('الصق المفتاح الأول');
+    setKey(v); try { localStorage.removeItem(MODELSTORE); } catch (e) {}
+    toast('اتحفظ على الجهاز'); go('settings');
+  });
+  q('[data-act=key-test]').addEventListener('click', async () => {
+    const v = (q('#keyIn').value || '').trim() || getKey();
+    if (!v) return toast('الصق المفتاح الأول');
+    try { const m = await geminiModel(v); toast('المفتاح شغال · ' + m); } catch (e) { toast(String(e.message || e).slice(0, 110)); }
+  });
+  const cb = q('[data-act=key-clear]');
+  if (cb) cb.addEventListener('click', () => { setKey(''); try { localStorage.removeItem(MODELSTORE); } catch (e) {} toast('اتمسح'); go('settings'); });
+}
+
+/* ---------- assessment ---------- */
+let AS = null;
+function startAssess(){
+  AS = { step: 'mcq', i: 0, correct: 0, answers: [], pron: [], free: null };
+  viewAssess();
+}
+function viewAssess(){
+  if (!AS) {
+    appEl().innerHTML = `<div class="card">
+      <h2>تقييم المستوى</h2>
+      <p class="muted">١٥ دقيقة: ١٨ سؤال قواعد ومفردات، قطعة قراءة، ٦ جُمل تتقرا بصوت عالي، وكلام حر ١٠ ثواني.</p>
+      <p class="muted">ده مش امتحان ترضيه — ده رقم تعرف بيه انت فين. لو غلطت كتير، ده معناه إن الخطة هتبدأ من مكانها الصح.</p>
+      <button class="btn" data-act="assess-start">ابدأ التقييم</button>
+      ${S.level ? `<p class="muted">آخر تقييم: <b>${esc(S.level)}</b></p>` : ''}
+    </div>`;
+    return;
+  }
+  if (AS.step === 'mcq') return assessMcq();
+  if (AS.step === 'passage') return assessPassage();
+  if (AS.step === 'pron') return assessPron();
+  if (AS.step === 'free') return assessFree();
+  return assessResult();
+}
+function assessMcq(){
+  const it = DATA.mcq[AS.i];
+  appEl().innerHTML = `<div class="prog"><i style="width:${Math.round(AS.i/DATA.mcq.length*100)}%"></i></div>
+  <div class="card"><p class="muted">سؤال ${AS.i+1} من ${DATA.mcq.length}</p>
+    <h2 style="direction:ltr;text-align:left;font-size:18px">${esc(it.q)}</h2>
+    <div id="opts">${it.opts.map((o,i) => `<button class="opt" data-opt="${i}">${esc(o)}</button>`).join('')}</div>
+  </div>`;
+  q('#opts').addEventListener('click', e => {
+    const b = e.target.closest('[data-opt]'); if (!b) return;
+    const pick = +b.dataset.opt;
+    if (pick === it.a) AS.correct++;
+    AS.i++;
+    if (AS.i >= DATA.mcq.length) AS.step = 'passage';
+    viewAssess();
+  });
+}
+function assessPassage(){
+  const p = DATA.passage;
+  appEl().innerHTML = `<div class="card">
+    <p class="muted">قطعة قراءة — ٣ أسئلة</p>
+    <p style="direction:ltr;text-align:left;font-size:15.5px">${esc(p.text)}</p>
+    <div id="pq"></div>
+  </div>`;
+  let idx = 0;
+  function draw(){
+    if (idx >= p.qs.length) { AS.step = 'pron'; return viewAssess(); }
+    const it = p.qs[idx];
+    q('#pq').innerHTML = `<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <p style="direction:ltr;text-align:left;font-weight:600">${esc(it.q)}</p>
+      ${it.opts.map((o,i) => `<button class="opt" data-opt="${i}">${esc(o)}</button>`).join('')}`;
+  }
+  q('#pq').addEventListener('click', e => {
+    const b = e.target.closest('[data-opt]'); if (!b) return;
+    if (+b.dataset.opt === p.qs[idx].a) AS.correct++;
+    idx++; draw();
+  });
+  draw();
+}
+function assessPron(){
+  const it = prep({ ...DATA.assessSentences[AS.pron.length], kind: 'sentence' });
+  appEl().innerHTML = `<div class="prog"><i style="width:${Math.round(AS.pron.length/DATA.assessSentences.length*100)}%"></i></div>
+  <div class="card">
+    <p class="muted">اقرا الجملة بصوت عالي (${AS.pron.length+1} من ${DATA.assessSentences.length})</p>
+    <div class="big" style="font-size:19px">${esc(it.en)}</div>
+    ${hearRow(it.en)}
+    <div class="rec" id="recBtn" role="button" aria-label="سجّل">${ic('mic')}</div>
+    <p id="status" class="center muted" style="min-height:22px"></p>
+    <div id="result"></div>
+  </div>`;
+  const btn = q('#recBtn'), status = q('#status'), out = q('#result');
+  let busy = false;
+  btn.addEventListener('click', async () => {
+    if (STOPCAP) { STOPCAP(); return; }
+    if (busy) return; busy = true; stopVoice(); btn.classList.add('on');
+    status.innerHTML = 'بيسمع… اتكلم دلوقتي.';
+    try {
+      const blob = await recordRaw(9.6);
+      btn.classList.remove('on');
+      status.innerHTML = '<span class="spin"></span>بيحلل…';
+      const r = await assessPronunciation(blob, it.tokens);
+      const cmp = compare(it.tokens, clean(r.observed));
+      const sc = score(it, cmp);
+      logPhonemes(it, cmp);
+      AS.pron.push(sc.acc);
+      status.textContent = '';
+      out.innerHTML = `<div class="score">${Math.round(sc.acc*100)}<small>%</small></div>
+        <div class="center">${sc.words.map(w => `<span class="word ${w.pct>=.85?'g':w.pct>=.6?'a':'r'}">${esc(w.t)}</span>`).join('')}</div>
+        <button class="btn alt" data-act="pron-next">التالي</button>`;
+      q('[data-act=pron-next]').addEventListener('click', () => {
+        if (AS.pron.length >= DATA.assessSentences.length) AS.step = 'free';
+        viewAssess();
+      });
+    } catch (e) { status.textContent = 'مشكلة: ' + e.message; btn.classList.remove('on'); }
+    finally { busy = false; STOPCAP = null; }
+  });
+}
+function assessFree(){
+  const p = DATA.freePrompts[0];
+  appEl().innerHTML = `<div class="card">
+    <p class="muted">آخر خطوة: كلام حر ١٠ ثواني</p>
+    <div class="big" style="font-size:19px">${esc(p.en)}</div>
+    ${hearRow(p.en)}
+    <div class="rec" id="recBtn" role="button" aria-label="سجّل">${ic('mic')}</div>
+    <p id="status" class="center muted" style="min-height:22px"></p>
+    <div id="result"></div>
+  </div>`;
+  const btn = q('#recBtn'), status = q('#status'), out = q('#result');
+  let busy = false;
+  btn.addEventListener('click', async () => {
+    if (STOPCAP) { STOPCAP(); return; }
+    if (busy) return; busy = true; stopVoice(); btn.classList.add('on');
+    status.textContent = 'بيسمع…';
+    try {
+      const blob = await recordRaw(9.6);
+      btn.classList.remove('on');
+      status.innerHTML = '<span class="spin"></span>بيحلل…';
+      const r = await assessPronunciation(blob, []);
+      const obs = clean(r.observed);
+      AS.free = { n: obs.length, rate: obs.length / 10 };
+      status.textContent = '';
+      out.innerHTML = `<div class="stat"><div><b>${obs.length}</b><span>صوت في ١٠ ثواني</span></div><div><b>${(obs.length/10).toFixed(1)}</b><span>صوت/ثانية</span></div></div>
+        <button class="btn" data-act="assess-done">شوف النتيجة</button>`;
+      q('[data-act=assess-done]').addEventListener('click', () => { AS.step = 'done'; viewAssess(); });
+    } catch (e) { status.textContent = 'مشكلة: ' + e.message; btn.classList.remove('on'); }
+    finally { busy = false; STOPCAP = null; }
+  });
+}
+function assessResult(){
+  const g = AS.correct / DATA.mcq.length;
+  const pr = AS.pron.length ? AS.pron.reduce((a,b) => a+b, 0) / AS.pron.length : 0;
+  const rate = AS.free ? AS.free.rate : 0;
+  const cefrG = g < .45 ? 'A2' : g < .65 ? 'B1' : g < .8 ? 'B1+' : g < .9 ? 'B2' : 'B2+';
+  const cefrP = pr < .6 ? 'A2' : pr < .72 ? 'B1' : pr < .84 ? 'B1+' : pr < .92 ? 'B2' : 'B2+';
+  const order = ['A2','B1','B1+','B2','B2+'];
+  const overall = order[Math.min(order.indexOf(cefrG), order.indexOf(cefrP))];
+  S.level = overall;
+  S.assess = { d: todayKey(), g, pr, rate, cefrG, cefrP, overall };
+  save();
+  const weakestPart = cefrP === cefrG ? (pr < .8 ? 'النطق' : 'محتاج كلام أكتر') : (order.indexOf(cefrP) < order.indexOf(cefrG) ? 'النطق' : 'القواعد والمفردات');
+  appEl().innerHTML = `<div class="card center">
+    <h2>نتيجتك</h2>
+    <div class="score">${esc(overall)}</div>
+    <p class="muted">تقدير مبني على اللي اتعمل دلوقتي.</p>
+    <div class="stat"><div><b>${Math.round(g*100)}%</b><span>قواعد ومفردات (${esc(cefrG)})</span></div><div><b>${Math.round(pr*100)}%</b><span>نطق (${esc(cefrP)})</span></div><div><b>${rate.toFixed(1)}</b><span>صوت/ثانية</span></div></div>
+    <p class="muted" style="text-align:right">الحاجة اللي ماسكاك: <b>${esc(weakestPart)}</b>.</p>
+    ${S.goal ? `<p class="muted" style="text-align:right">هدفك <b>${esc(S.goal)}</b> — المسافة من هنا لهدفك: <b>${Math.round(Math.max(0.5, levelIndex(S.goal)-levelIndex(overall))*100)}–${Math.round(Math.max(0.5, levelIndex(S.goal)-levelIndex(overall))*140)} ساعة</b>.</p>` : ''}
+  </div>
+  <div class="card">
+    <h2>اقرا ده بصراحة</h2>
+    <p class="muted" style="text-align:right">التقييم ده تقديري: قواعد ومفردات وقراءة ونطق مسجّل. مش بيقيس الاستماع، ولا الكتابة، ولا سرعة ردك في محادثة حقيقية. عشان كده خده على إنه <b>الحد الأعلى المتفائل</b> لمستواك، واللي جوّاه (نسبة النطق وأصعب الأصوات) هو الأدق.</p>
+    <p class="muted" style="text-align:right">مفيش حاجة هنا بتتحسن بالكلام. بتتحسن بساعات كلام مسموعة ومصححة.</p>
+    <button class="btn" data-act="start">ابدأ جلسة صوتيات دلوقتي</button>
+    <button class="btn ghost" data-nav="plan">شوف الخطة</button>
+  </div>`;
+}
+
+/* ---------- router ---------- */
+function go(v){
+  if (!S.onboarded && v !== 'onboard') v = 'onboard';
+  const lv = S.level;
+  const body = { home: viewHome, train: viewTrain, prog: viewProg, plan: viewPlan, assess: viewAssess, session: viewSession, onboard: viewOnboard, conv: viewConv, openconv: viewOpenConv, settings: viewSettings }[v] || viewHome;
+  document.body.innerHTML = `<div id="shell"></div>`;
+  document.body.insertAdjacentHTML('afterbegin', header(lv) + `<main class="wrap" id="app"></main>` + tabs(v === 'session' ? 'home' : v));
+  body();
+  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
+  document.querySelectorAll('[data-drill]').forEach(b => b.addEventListener('click', () => startDrill(b.dataset.drill)));
+  document.querySelectorAll('[data-act=start]').forEach(b => b.addEventListener('click', () => { SES = pickSession(); go('session'); }));
+  document.querySelectorAll('[data-act=quit]').forEach(b => b.addEventListener('click', () => { SES = null; go('home'); }));
+  document.querySelectorAll('[data-act=next]').forEach(b => b.addEventListener('click', () => { SES.i++; go('session'); }));
+  document.querySelectorAll('[data-act=assess-start]').forEach(b => b.addEventListener('click', () => startAssess()));
+  document.querySelectorAll('[data-act=open-conv]').forEach(b => b.addEventListener('click', openConvStart));
+  document.querySelectorAll('[data-act=to-settings]').forEach(b => b.addEventListener('click', () => go('settings')));
+  document.querySelectorAll('[data-conv]').forEach(b => b.addEventListener('click', () => startConv(b.dataset.conv)));
+  document.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => playText(b.dataset.say, b.dataset.slow === '1')));
+  document.querySelectorAll('[data-act=conv-quit]').forEach(b => b.addEventListener('click', () => { CONV = null; go('conv'); }));
+  document.querySelectorAll('[data-hear]').forEach(b => b.addEventListener('click', () => playText(b.dataset.hear, b.dataset.slow === '1')));
+  document.querySelectorAll('[data-act=backup]').forEach(b => b.addEventListener('click', backup));
+  document.querySelectorAll('[data-act=import]').forEach(b => b.addEventListener('click', () => { const f = q('#impFile'); if (f) f.click(); }));
+  document.querySelectorAll('#impFile').forEach(f => f.addEventListener('change', () => { if (f.files && f.files[0]) restoreFile(f.files[0]); }));
+  document.querySelectorAll('[data-act=install]').forEach(b => b.addEventListener('click', async () => {
+    if (!INSTALL) return; const p = INSTALL; INSTALL = null;
+    p.prompt(); try { await p.userChoice; } catch (e) {}
+  }));
+  if (INSTALL) { const c = document.getElementById('installCard'); if (c) c.classList.remove('hidden'); }
+  window.scrollTo(0, 0);
+}
+function startDrill(id){
+  const d = DATA.drills.find(x => x.id === id);
+  SES = { steps: d.items.map(it => ({ type: 'drill', drill: d, item: prep({ ...it, drill: d }) })), i: 0, results: [], vocab: [] };
+  go('session');
+}
+go('home');
+
+
+</script>
+<div class="foot">مِعيار — مفتوح المصدر للكل، مجاني بالكامل، من غير حساب ولا مفتاح دفع.<br>
+رخصة MIT © Mohamed Abdelmawgoud · الصوت بيتحلل جوه جهازك ومش بيتبعت لأي سيرفر.<br>
+موديل النطق: <a href="https://github.com/lingjzhu/zipa">ZIPA</a> (CC BY 4.0) · <a href="https://huggingface.co/cruizesync/zipa-small-crctc-500k-w8">نسخة int8</a> · <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime Web</a> (MIT) · نطق الكلمات من CMU Pronouncing Dictionary.</div>
+<script>
+const APP_VERSION = '2027-01-01.4';
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) return; reloading = true; location.reload();
+  });
+  function bar(reg) {
+    if (document.getElementById('updBar')) return;
+    const d = document.createElement('div');
+    d.id = 'updBar';
+    d.innerHTML = '<span>فيه نسخة جديدة من مِعيار</span><button id="updBtn">حدّث دلوقتي</button>';
+    document.body.appendChild(d);
+    document.getElementById('updBtn').onclick = () => {
+      d.innerHTML = '<span>بيحدّث…</span>';
+      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      else location.reload();
+    };
+  }
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      if (reg.waiting && navigator.serviceWorker.controller) bar(reg);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing; if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) bar(reg);
+        });
+      });
+      setTimeout(() => reg.update().catch(() => {}), 4000);
+      setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+    }).catch(() => {});
+  });
+})();
+</script>
+</body></html>
