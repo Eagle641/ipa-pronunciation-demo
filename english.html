@@ -1586,6 +1586,8 @@ function go(v){
   window.scrollTo(0, 0);
 }
 function boot(){
+  // ask the browser to keep our data instead of evicting it under storage pressure
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist().catch(() => {}); }).catch(() => {}); } catch (e) {}
   let key = '';
   try { key = getKey(); } catch (e) {}
   // if the onboarded flag was lost but there is clear evidence of earlier use, do not ask again
